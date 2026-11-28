@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tetris</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>TETRIS</h1>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="panel">
+        <span class="label">HOLD</span>
+        <canvas id="hold" width="120" height="90"></canvas>
+      </div>
+      <div class="stats">
+        <div class="box"><span>SCORE</span><b id="score">0</b></div>
+        <div class="box"><span>LINES</span><b id="lines">0</b></div>
+        <div class="box"><span>LEVEL</span><b id="level">1</b></div>
+        <div class="box"><span>BEST</span><b id="best">0</b></div>
+      </div>
+    </aside>
+
+    <div class="boardWrap">
+      <canvas id="board" width="300" height="600" aria-label="Game board"></canvas>
+      <div id="toast" role="status"></div>
+      <div id="overlay" class="show">
+        <div class="card">
+          <h2 id="msg">TETRIS</h2>
+          <p id="sub">Clear lines. Don't stack too high.</p>
+          <button id="startBtn">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <span class="label">NEXT</span>
+        <canvas id="next" width="120" height="300"></canvas>
+      </div>
+      <button class="ctrl" id="pauseBtn" aria-label="Pause (P)" title="Pause (P)">⏸</button>
+    </aside>
+  </div>
+
+  <div class="pad" aria-label="Touch controls">
+    <button class="key" data-act="left" aria-label="Move left">◀</button>
+    <button class="key" data-act="rot" aria-label="Rotate">⟳</button>
+    <button class="key" data-act="right" aria-label="Move right">▶</button>
+    <button class="key" data-act="hold" aria-label="Hold">HOLD</button>
+    <button class="key" data-act="down" aria-label="Soft drop">▼</button>
+    <button class="key" data-act="drop" aria-label="Hard drop">⤓</button>
+  </div>
+
+  <p class="hint">←/→ move · ↑ or X rotate · Z rotate back · ↓ soft drop · Space hard drop · C hold · P pause<br>Touch: tap the board to rotate, swipe sideways to move, swipe down to soft drop</p>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
