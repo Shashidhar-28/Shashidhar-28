@@ -1532,7 +1532,12 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
   let packKey = ls.get('pack2048') in PACKS ? ls.get('pack2048') : 'classic';
   fillSelect($('sndpack'), PACKS, packKey);
   const sfx = {
-    move() { PACKS[packKey].move(); },
+    move() {
+      // clear, audible slide sound for every sound pack (the pack's own move sound is very soft)
+      noise(0.11, 2600, 500, 0.2, 0, 'bandpass');
+      tone(210, 0.1, 'triangle', 0.16, 0, 140);
+      PACKS[packKey].move();
+    },
     merge(v) { PACKS[packKey].merge(v); },
     win() { PACKS[packKey].win(); },
     over() { PACKS[packKey].over(); },
