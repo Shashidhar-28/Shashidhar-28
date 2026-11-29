@@ -42,6 +42,28 @@
     if ($('nameX')) $('nameX').onclick = closeModal;
     setTimeout(() => $('nameIn').focus(), 50);
   }
+  let sgInst = 'veena';
+  function sargamModal() {
+    if (!soundOn) { soundOn = true; ls.set('sound2048', 'on'); showSnd(); }
+    const keys = SN.map((n, i) => `<button class="sgk" data-i="${i}"><b>${n}</b><small>${SE[i]}</small></button>`).join('') + `<button class="sgk" data-i="7"><b>ಸ'</b><small>Sa&#39;</small></button>`;
+    openModal(`<h3>🎵 ಸ್ವರ (Sargam)</h3>
+      <div class="chips" id="sgInst"><button class="chip" data-s="veena">Veena</button><button class="chip" data-s="bansuri">Flute</button><button class="chip" data-s="sitar">Sitar</button></div>
+      <div class="sgrid">${keys}</div>
+      <button id="sgPlay" class="go">▶ ಆರೋಹಣ ↑ ಅವರೋಹಣ ↓</button>
+      <p class="mp">ಸ ರಿ ಗ ಮ ಪ ದ ನಿ ಸ' | ಸ' ನಿ ದ ಪ ಮ ಗ ರಿ ಸ</p>
+      <button id="sgX" class="ghost">Close</button>`);
+    const mark = () => document.querySelectorAll('#sgInst .chip').forEach(c => c.style.outline = c.dataset.s === sgInst ? '3px solid var(--btn)' : 'none');
+    mark();
+    document.querySelectorAll('#sgInst .chip').forEach(c => c.onclick = () => { sgInst = c.dataset.s; mark(); playSw(sgInst, 0, 0.6, 0.3, 0); });
+    const keyEls = document.querySelectorAll('.sgk');
+    const lit = (i, on) => { const k = document.querySelector('.sgk[data-i="' + i + '"]'); if (k) k.classList.toggle('on', on); };
+    keyEls.forEach(k => k.onclick = () => { const i = +k.dataset.i; playSw(sgInst, i, 0.7, 0.3, 0); lit(i, true); setTimeout(() => lit(i, false), 250); });
+    $('sgPlay').onclick = () => {
+      const seq = [0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0];
+      seq.forEach((i, n) => { playSw(sgInst, i, 0.5, 0.3, n * 0.36); setTimeout(() => { lit(i, true); setTimeout(() => lit(i, false), 280); }, n * 360); });
+    };
+    $('sgX').onclick = closeModal;
+  }
   function boardModal() {
     const r = ranking(), medal = ['🥇', '🥈', '🥉'];
     const rows = r.length ? r.map((x, i) => `<li class="${x.n === cur ? 'me' : ''}"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(x.n)}</span><b>${x.b}</b></li>`).join('') : '<li class="empty">No scores yet. Play a game!</li>';
@@ -302,6 +324,33 @@
   function bell(freq, dur, vol, delay) {
     [[1, 1], [2.76, 0.45], [5.4, 0.2], [8.93, 0.1]].forEach(p => tone(freq * p[0], dur * (p[1] > 0.3 ? 1 : 0.5), 'sine', vol * p[1], delay));
   }
+  // ---- Sargam: Sa Ri Ga Ma Pa Dha Ni Sa ----
+  const SARGAM = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8], SN = ['ಸ', 'ರಿ', 'ಗ', 'ಮ', 'ಪ', 'ದ', 'ನಿ'], SE = ['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni'];
+  const sarg = (i, base) => (base || 261.63) * SARGAM[((i % 7) + 7) % 7] * Math.pow(2, Math.floor(i / 7));
+  function playSw(inst, i, dur, vol, delay) {
+    const f = sarg(i);
+    if (inst === 'bansuri') flute(f, dur || 0.5, vol || 0.28, delay);
+    else if (inst === 'sitar') { pluck(f, (dur || 0.5) * 2.4, (vol || 0.28) + 0.1, delay, 1); pluck(f * 2, 0.5, 0.06, (delay || 0) + 0.05, 1); }
+    else pluck(f, (dur || 0.5) * 2.2, (vol || 0.28) + 0.1, delay, 0);
+  }
+  function swName(i) { return SN[((i % 7) + 7) % 7] + (i >= 7 ? "'" : ''); }
+  let swT = null;
+  function swFlash(i) {
+    const e = $('swara'); if (!e) return;
+    e.textContent = swName(i) + '  ' + SE[((i % 7) + 7) % 7]; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+    clearTimeout(swT); swT = setTimeout(() => e.classList.remove('show'), 700);
+  }
+  const aroh = (inst, gap, delay0) => { for (let i = 0; i <= 7; i++) { playSw(inst, i, 0.4, 0.28, (delay0 || 0) + i * gap); } };
+  const avaroh = (inst, gap, delay0) => { for (let i = 7; i >= 0; i--) { playSw(inst, i, 0.4, 0.28, (delay0 || 0) + (7 - i) * gap); } };
+  function sargamPack(name, inst) {
+    return { name,
+      move() { tone(300, 0.04, 'triangle', 0.05, 0, 220); },
+      merge(v) { const i = Math.max(0, lvl(v)); playSw(inst, i, 0.55, 0.3, 0); swFlash(i); },
+      win() { aroh(inst, 0.2, 0); playSw(inst, 7, 1.2, 0.3, 1.7); },
+      over() { avaroh(inst, 0.24, 0); },
+      mile(k) { for (let i = 0; i <= 7; i++) playSw(inst, i, 0.25, 0.26, i * 0.09); },
+      record() { aroh(inst, 0.1, 0); avaroh(inst, 0.1, 0.9); playSw(inst, 7, 1.4, 0.3, 1.8); } };
+  }
   const lvl = v => Math.max(0, Math.log2(v) - 2);
   function gunshot(vol, delay, big) {
     noise(0.03, 9000, 3000, vol * 0.7, delay, 'highpass');            // sharp crack
@@ -365,6 +414,8 @@
       over() { [3, 2, 1, 0].forEach((i, k) => bell(swar(i, 330), 1.6, 0.18, k * 0.3)); },
       mile(k) { for (let i = 0; i < 4 + k; i++) { bell(swar(i + 4, 392), 1.0, 0.17, i * 0.1); tone(210, 0.1, 'sine', 0.25, i * 0.1, 130); } },
       record() { for (let i = 0; i < 8; i++) bell(swar(i + 3, 392), 1.1, 0.16, i * 0.09); bell(swar(13, 392), 2.6, 0.22, 0.8); bell(swar(10, 392), 2.6, 0.18, 0.8); } },
+    sargamV: sargamPack('Sargam \u0cb8\u0cb0\u0cbf\u0c97\u0cae (Veena)', 'veena'),
+    sargamB: sargamPack('Sargam \u0cb8\u0cb0\u0cbf\u0c97\u0cae (Flute)', 'bansuri'),
     shoot: { name: 'Shooting (pistol)',
       move() { noise(0.025, 6000, 2000, 0.05, 0, 'highpass'); },
       merge(v) { gunshot(0.4 + Math.min(lvl(v), 8) * 0.04, 0, lvl(v) >= 4); },
@@ -562,6 +613,7 @@
   $('fx').onclick = () => { fxOn = !fxOn; ls.set('fx2048', fxOn ? 'on' : 'off'); showFx(); };
   $('whoBtn').onclick = () => nameModal(false);
   $('boardBtn').onclick = boardModal;
+  $('sgBtn').onclick = sargamModal;
   $('snd').onclick = () => { soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
   $('theme').onchange = e => { themeKey = e.target.value; ls.set('theme2048', themeKey); applyTheme(); render(); e.target.blur(); };
   $('tileset').onchange = e => { setKey = e.target.value; ls.set('tiles2048', setKey); ensureSet3D(); showTimes(); render(); e.target.blur(); };

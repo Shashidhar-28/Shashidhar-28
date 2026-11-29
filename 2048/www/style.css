@@ -176,3 +176,12 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 @keyframes gsTw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
 .nofx .gs{display:none}
 .nofx .tile.goalLive,.nofx .tile.crownTile{animation:none}
+
+.bar #sgBtn{flex:0 0 52px;font-size:18px;padding:8px 0}
+#swara{position:fixed;left:50%;top:22%;transform:translate(-50%,0);font-size:44px;font-weight:900;color:#fff;background:rgba(60,40,10,.78);padding:10px 24px;border-radius:40px;opacity:0;pointer-events:none;z-index:70;white-space:nowrap}
+#swara.show{animation:swIn .7s ease forwards}
+@keyframes swIn{0%{opacity:0;transform:translate(-50%,16px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sgk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px;background:linear-gradient(#fff,#f1e6cf);color:#4a2a10;border-radius:12px;box-shadow:0 4px 0 #b89a62}
+.sgk b{font-size:28px}.sgk small{font-size:12px;font-weight:700;opacity:.7}
+.sgk.on,.sgk:active{background:linear-gradient(#ffe27a,#ffb300);transform:translateY(3px);box-shadow:0 1px 0 #b89a62}
