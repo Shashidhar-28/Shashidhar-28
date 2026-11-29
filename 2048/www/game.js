@@ -341,7 +341,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', dress: 'Bridal lehenga', dance: 'Kathakali', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', dress: 'Bridal lehenga', dance: 'Kathakali', specs: 'Gold aviator', specsorig: 'Cream & pink', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
