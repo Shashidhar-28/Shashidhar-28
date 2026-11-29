@@ -103,3 +103,6 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 
 .tile.cutTile{overflow:hidden}
 .tile.cutTile img{width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+
+.tile .badge{position:absolute;right:5px;bottom:5px;z-index:5;min-width:22px;padding:1px 6px;border-radius:12px;background:rgba(30,24,18,.72);color:#fff;font:800 12px/18px system-ui,Arial,sans-serif;text-align:center;text-shadow:none;pointer-events:none;letter-spacing:0}
+.goal .badge{display:none}

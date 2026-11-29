@@ -289,7 +289,7 @@
       if (label(v).includes('class="food"')) el.classList.add('foodTile');
       if (label(v).includes('class="cut"')) el.classList.add('cutTile');
       if (label(v).includes('photo orig')) el.classList.add('photoOrig');
-      if (label(v).startsWith('<')) el.innerHTML = label(v); else el.textContent = label(v);
+      if (label(v).startsWith('<')) { el.innerHTML = label(v) + '<b class="badge">' + v + '</b>'; } else el.textContent = label(v);
       place(el, r, c);
       board.appendChild(el);
     }));
