@@ -193,7 +193,7 @@
   function initGems() {
     if (TILESETS.stones.photos || !window.GEM_PHOTOS) return;
     TILESETS.stones.photos = true;
-    TILESETS.stones.labels = window.GEM_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+    TILESETS.stones.labels = window.GEM_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
   }
   function initShoes() {
     if (TILESETS.shoes.photos || !window.SHOE_PHOTOS) return;
