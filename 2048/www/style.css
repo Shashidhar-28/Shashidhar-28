@@ -163,3 +163,16 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 @keyframes lvCrown{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6%) scale(1.12)}}
 .nofx .lv,.nofx .lv[class]{animation:none}
 @media (prefers-reduced-motion:reduce){.lv{animation:none!important}}
+
+/* ---- special target for the live emoji set ---- */
+.tile.goalLive,.tile.crownTile{overflow:visible;background-image:linear-gradient(135deg,#ffe27a,#ffb300 40%,#ff7a3a 70%,#ffd23a)!important;background-size:220% 220%;animation:goldFlow 3s ease-in-out infinite,goalGlow 1.8s ease-in-out infinite}
+.tile.goalLive .lv,.tile.crownTile .lv{font-size:1.35em;animation:lvCrown 1.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #fff3a0) drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.tile.goalLive{width:86px;height:86px;font-size:44px}
+.tile.crownTile{font-size:calc(var(--size)/7)}
+@keyframes goldFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes goalGlow{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.28),0 0 8px 2px rgba(255,210,60,.7)}50%{box-shadow:0 5px 0 rgba(0,0,0,.28),0 0 22px 8px rgba(255,230,120,1)}}
+.gs{position:absolute;z-index:6;width:14px;height:14px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff);animation:gsTw 1.8s ease-in-out infinite}
+.gs.g1{left:8%;top:12%}.gs.g2{right:8%;top:30%;animation-delay:.6s;width:11px;height:11px}.gs.g3{left:42%;bottom:6%;animation-delay:1.2s;width:12px;height:12px}
+@keyframes gsTw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+.nofx .gs{display:none}
+.nofx .tile.goalLive,.nofx .tile.crownTile{animation:none}

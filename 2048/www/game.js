@@ -288,6 +288,20 @@
       over() { tone(220, 1.0, 'sine', 0.16); tone(207, 1.0, 'sine', 0.12, 0.05); tone(110, 1.2, 'sine', 0.12, 0.1); },
       mile(k) { const base = 523 * Math.pow(1.0595, k * 2); [1, 1.25, 1.5, 2].slice(0, 3 + (k > 1 ? 1 : 0)).forEach((m, i) => { tone(base * m, 1.0, 'sine', 0.13, i * 0.12); tone(base * m * 2.76, 0.5, 'sine', 0.04, i * 0.12); }); },
       record() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone(f, 1.4, 'sine', 0.12, i * 0.14); tone(f * 2.76, 0.6, 'sine', 0.04, i * 0.14); }); tone(2093, 1.5, 'sine', 0.09, 0.9); } },
+    arcade: { name: 'Arcade (retro)',
+      move() { tone(330, 0.05, 'square', 0.05); },
+      merge(v) { const f = 392 * Math.pow(1.09, lvl(v)); tone(f, 0.07, 'square', 0.09); tone(f * 1.5, 0.12, 'square', 0.09, 0.07); },
+      win() { [392, 523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.11, 'square', 0.09, i * 0.09)); },
+      over() { [440, 392, 349, 294, 220].forEach((f, i) => tone(f, 0.17, 'square', 0.08, i * 0.13, f * 0.85)); },
+      mile(k) { for (let i = 0; i < 5 + k; i++) tone(440 * Math.pow(1.122, i * 2), 0.07, 'square', 0.09, i * 0.06); tone(1760, 0.3, 'square', 0.08, (5 + k) * 0.06); },
+      record() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.09, i * 0.08)); [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'square', 0.07, 0.75)); } },
+    drum: { name: 'Drums & tabla',
+      move() { noise(0.04, 1800, 600, 0.08, 0, 'bandpass'); tone(180, 0.06, 'sine', 0.08, 0, 120); },
+      merge(v) { const f = 130 + lvl(v) * 14; tone(f, 0.16, 'sine', 0.35, 0, f * 0.5); noise(0.05, 3000, 800, 0.1, 0, 'bandpass'); tone(f * 2.4, 0.1, 'triangle', 0.1, 0.07, f * 1.8); },
+      win() { [0, 0.14, 0.28, 0.42].forEach((d, i) => { tone(140 + i * 25, 0.2, 'sine', 0.4, d, 70); noise(0.06, 3500, 900, 0.12, d, 'bandpass'); }); tone(880, 0.5, 'triangle', 0.1, 0.55); tone(1175, 0.7, 'triangle', 0.1, 0.65); },
+      over() { [0, 0.2, 0.4].forEach((d, i) => tone(150 - i * 25, 0.4, 'sine', 0.4, d, 55)); noise(0.5, 900, 120, 0.12, 0.4, 'lowpass'); },
+      mile(k) { for (let i = 0; i < 4 + k; i++) { tone(150 + (i % 2) * 40, 0.12, 'sine', 0.35, i * 0.09, 80); noise(0.04, 3200, 900, 0.1, i * 0.09, 'bandpass'); } tone(1047, 0.4, 'triangle', 0.1, (4 + k) * 0.09); },
+      record() { for (let i = 0; i < 8; i++) { tone(140 + (i % 3) * 30, 0.12, 'sine', 0.38, i * 0.08, 75); noise(0.04, 3400, 900, 0.1, i * 0.08, 'bandpass'); } [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.4, 'triangle', 0.12, 0.7 + i * 0.1)); } },
     shoot: { name: 'Shooting (pistol)',
       move() { noise(0.025, 6000, 2000, 0.05, 0, 'highpass'); },
       merge(v) { gunshot(0.4 + Math.min(lvl(v), 8) * 0.04, 0, lvl(v) >= 4); },
@@ -353,7 +367,10 @@
     if (lb.includes('class="cut"')) el.classList.add('cutTile');
     if (lb.includes('class="gem"')) el.classList.add('gemTile');
     if (lb.includes('photo orig')) el.classList.add('photoOrig');
-    if (lb.startsWith('<')) el.innerHTML = lb; else el.textContent = lb;
+    if (TILESETS[setKey].live) { el.classList.add('liveTile', 'goalLive'); el.innerHTML = '<i class="gs g1"></i><i class="gs g2"></i><i class="gs g3"></i><span class="lv a10">' + lb + '</span>'; }
+    else if (lb.startsWith('<')) el.innerHTML = lb; else el.textContent = lb;
+    $('gname').textContent = GOAL_NAMES[setKey] || '2048';
+    return;
     $('gname').textContent = GOAL_NAMES[setKey] || '2048';
   }
 
@@ -385,7 +402,7 @@
       if (label(v).includes('class="gem"')) {
         el.classList.add('gemTile'); el.innerHTML = label(v);
         for (let i = 0; i < 4; i++) { const s = document.createElement('i'); s.className = 'twk'; s.style.left = (12 + Math.random() * 70) + '%'; s.style.top = (10 + Math.random() * 72) + '%'; s.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's'; s.style.setProperty('--sz', (9 + Math.random() * 10).toFixed(0) + 'px'); el.appendChild(s); }
-      } else if (label(v).startsWith('<')) { el.innerHTML = label(v); } else if (TILESETS[setKey].live) { el.classList.add('liveTile'); el.innerHTML = '<span class="lv a' + k + '">' + label(v) + '</span>'; } else el.textContent = label(v);
+      } else if (label(v).startsWith('<')) { el.innerHTML = label(v); } else if (TILESETS[setKey].live) { el.classList.add('liveTile'); if (v >= 2048) el.classList.add('crownTile'); el.innerHTML = (v >= 2048 ? '<i class="gs g1"></i><i class="gs g2"></i><i class="gs g3"></i>' : '') + '<span class="lv a' + k + '">' + label(v) + '</span>'; } else el.textContent = label(v);
       place(el, r, c);
       board.appendChild(el);
     }));
