@@ -361,7 +361,7 @@
     tone(110, 0.22, 'sine', 0.5, d, 60); tone(110, 0.3, 'sine', 0.55, d + 0.56, 55);
     noise(1.1, 9000, 3500, 0.12, d + 0.56, 'highpass');                       // cymbal crash
   }
-  // Celebration layer: only light, pack-friendly extras. Instrument packs (tabla, veena, flute, sax, bells...)
+  // Celebration layer: only light, pack-friendly extras. Instrument packs (veena, flute, sax, bells...)
   // celebrate with their OWN instrument only, so nothing harsh is mixed on top.
   const party = (kind, k) => {
     const fx = (PACKS[packKey] || {}).fx;
@@ -463,55 +463,6 @@
     noise(big ? 0.28 : 0.2, 4200, 260, vol, delay, 'lowpass');        // blast
     tone(150, big ? 0.22 : 0.14, 'sine', vol * 0.9, delay, 42);       // thump
   }
-  // ---- drum building blocks: deep dhol/bayan bass + tabla dayan ----
-  function kick(delay, vol, lowScale) {                            // deep dhol/bass drum: clean sub, no harsh click
-    const d = delay || 0, v = vol || 0.8, s = lowScale || 1;
-    tone(72 * s, 0.38, 'sine', 0.42 * v, d, 40 * s);              // sub boom
-    tone(150 * s, 0.16, 'sine', 0.26 * v, d, 70 * s);             // body punch
-    noise(0.025, 1800, 500, 0.05 * v, d, 'lowpass');              // soft skin thud
-  }
-  function bayan(delay, pitch, vol) {                              // tabla bass drum: pitch bends upward
-    const d = delay || 0, p = pitch || 1, v = vol || 0.5;
-    tone(100 * p, 0.32, 'sine', 0.4 * v, d, 145 * p);
-    tone(200 * p, 0.12, 'sine', 0.1 * v, d, 240 * p);
-    noise(0.02, 1500, 500, 0.04 * v, d, 'lowpass');
-  }
-  function dayan(delay, pitch, vol) {                              // tabla treble drum: clean ringing "na/tin"
-    const d = delay || 0, p = pitch || 1, v = vol || 0.2;
-    tone(430 * p, 0.26, 'sine', v * 0.8, d, 410 * p);
-    tone(430 * p * 2.0, 0.14, 'sine', v * 0.2, d, 405 * p * 2.0);
-    noise(0.015, 3500, 1800, v * 0.12, d, 'bandpass');
-  }
-  // ---- real tabla bols: dayan (treble, tuned, harmonic) + bayan (bass, pitch-bending) ----
-  // Tuned from a reference tabla recording: dayan rings on partials ~818/1226/1604/2012 Hz (2nd-5th of ~408 Hz,
-  // weak fundamental); bayan sits at ~97 Hz, attack swoops down from ~250 Hz, sustains ~0.5s.
-  function tablaRing(d, p, v, dec) {    // dayan rim ring (tuned)
-    const k = p || 1, V = v || 0.3;
-    tone(818 * k, dec, 'sine', V * 0.9, d); tone(1226 * k, dec * 0.85, 'sine', V * 0.7, d);
-    tone(1604 * k, dec * 0.6, 'sine', V * 0.45, d); tone(2012 * k, dec * 0.45, 'sine', V * 0.3, d); tone(408 * k, dec * 0.8, 'sine', V * 0.15, d);
-  }
-  function tablaTin(d, p, v) { noise(0.012, 5200, 2600, (v || 0.3) * 0.18, d, 'bandpass'); tablaRing(d, p, v, 0.34); }   // open ringing "tin"
-  function tablaNa(d, p, v) { noise(0.01, 5200, 2600, (v || 0.3) * 0.2, d, 'bandpass'); tablaRing(d, p, (v || 0.3) * 0.9, 0.13); }   // short rim "na/ta"
-  function tablaTun(d, p, v) {          // dayan centre: round ringing "tun" around 410-420 Hz
-    const f = 416 * (p || 1), V = v || 0.3;
-    tone(f, 0.5, 'sine', V, d, f * 0.97); tone(f * 1.13, 0.25, 'sine', V * 0.4, d); tone(f * 2, 0.22, 'sine', V * 0.22, d); tone(f * 3, 0.12, 'sine', V * 0.1, d);
-  }
-  function tablaGe(d, p, v) {           // bayan open "ghe": swoops from high attack down to ~97 Hz and sustains
-    const f = 97 * (p || 1), V = v || 0.4;
-    tone(f * 2.6, 0.1, 'sine', V * 0.7, d, f * 1.05);
-    tone(f, 0.6, 'sine', V, d); tone(f * 2, 0.45, 'sine', V * 0.5, d); tone(f * 3, 0.3, 'sine', V * 0.25, d);
-    noise(0.03, 900, 300, V * 0.12, d, 'lowpass');
-  }
-  function tablaKe(d, p, v) {           // bayan muted "ke": short, pitch rises
-    const f = 150 * (p || 1), V = v || 0.4;
-    tone(f, 0.12, 'sine', V, d, f * 1.55); tone(f * 2, 0.08, 'sine', V * 0.25, d, f * 3); noise(0.02, 1400, 500, V * 0.1, d, 'lowpass');
-  }
-  function tablaDha(d, p, v) { tablaGe(d, 1, (v || 0.35) * 1.05); tablaTun(d, p, (v || 0.35) * 0.6); tablaNa(d, p * 1.05, (v || 0.35) * 0.5); }
-  function tablaBol(b, d, p, v) {
-    if (b === 'dha') tablaDha(d, p, v); else if (b === 'dhin') { tablaGe(d, 1, v); tablaTin(d, p, v * 0.8); }
-    else if (b === 'tin') tablaTin(d, p, v); else if (b === 'ta') tablaNa(d, p, v); else if (b === 'ge') tablaGe(d, 1, v * 0.9);
-    else if (b === 'na') tablaNa(d, p, v * 0.9); else if (b === 'ti') tablaNa(d, p * 1.06, v * 0.6); else if (b === 'dhi') tablaTin(d, p, v * 0.8); else tablaKe(d, 1, v);
-  }
   const PACKS = {
     classic: { name: 'Classic', fx: 'soft',
       move() { tone(220, 0.09, 'triangle', 0.22, 0, 150); noise(0.05, 2200, 700, 0.08, 0, 'bandpass'); },
@@ -541,17 +492,6 @@
       over() { [440, 392, 349, 294, 220].forEach((f, i) => tone(f, 0.17, 'square', 0.08, i * 0.13, f * 0.85)); },
       mile(k) { for (let i = 0; i < 5 + k; i++) tone(440 * Math.pow(1.122, i * 2), 0.07, 'square', 0.09, i * 0.06); tone(1760, 0.3, 'square', 0.08, (5 + k) * 0.06); },
       record() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.09, i * 0.08)); [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'square', 0.07, 0.75)); } },
-    drum: { name: 'Tabla (Indian)',
-      move() { tablaKe(0, 1, 0.5); },
-      merge(v) { const i = Math.max(0, lvl(v)), p = 1 + i * 0.05;
-        if (i < 2) tablaTin(0, p, 0.3); else if (i < 5) tablaDha(0, p, 0.34); else { tablaDha(0, p, 0.38); tablaNa(0.11, p * 1.1, 0.22); tablaTin(0.2, p * 1.2, 0.26); } },
-      win() { // Keherwa theka (8 beats): Dha Ge Na Ti | Na Ka Dhi Na, played twice, then a closing Dha
-        const B = ['dha', 'ge', 'na', 'ti', 'na', 'ka', 'dhi', 'na']; for (let r = 0; r < 2; r++) B.forEach((b, i) => tablaBol(b, (r * 8 + i) * 0.15, 1, 0.32));
-        tablaDha(2.5, 1, 0.42); tablaTin(2.5, 1.0, 0.25); },
-      over() { [1, 0.88, 0.76].forEach((p, i) => { tablaGe(i * 0.42, p, 0.45); tablaTun(i * 0.42, p * 0.9, 0.2); }); },
-      mile(k) { const n = 4 + k * 2; for (let i = 0; i < n; i++) (i % 2 ? tablaKe : tablaNa)(i * 0.075, 1 + i * 0.02, 0.3); tablaDha(n * 0.075 + 0.05, 1.1, 0.4); },
-      record() { for (let r = 0; r < 3; r++) { const o = r * 0.75; ['dha', 'ge', 'na', 'ge', 'na', 'ta'].forEach((b, i) => tablaBol(b, o + i * 0.095, 1 + r * 0.06, 0.3)); }
-        tablaDha(2.4, 1.15, 0.45); tablaTin(2.4, 1.25, 0.3); tablaTin(2.65, 1.25, 0.25); } },
     sitar: { name: 'Sitar & Veena (Indian)',
       move() { pluck(swar(-3, 261.63), 0.6, 0.28, 0, 1); },
       merge(v) { const i = lvl(v), f = swar(i); pluck(f, 1.4, 0.4, 0, 1); pluck(f * 2, 0.9, 0.12, 0.07, 1); pluck(swar(i + 1), 0.8, 0.1, 0.18, 1); },
