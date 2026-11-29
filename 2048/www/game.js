@@ -7,6 +7,16 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
+  // ---------- Language ----------
+  const LANGS = window.I18N || { en: { _n: 'English' } };
+  let lang = ls.get('lang2048');
+  if (!lang || !LANGS[lang]) { const nl = (navigator.language || 'en').slice(0, 2); lang = LANGS[nl] ? nl : 'en'; }
+  const t = k => (LANGS[lang] && LANGS[lang][k]) || LANGS.en[k] || k;
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+  }
   // ---------- Players & leaderboard (stored on this phone) ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let lb; try { lb = JSON.parse(ls.get('lb2048') || '{}') || {}; } catch (e) { lb = {}; }
@@ -18,7 +28,7 @@
   function topOther() { let m = 0; Object.keys(lb).forEach(n => { if (n !== cur && (lb[n].best || 0) > m) m = lb[n].best; }); return m; }
   function holder() { const r = ranking(); return r.length && r[0].b > 0 ? r[0] : null; }
   function showWho() {
-    $('whoName').textContent = cur || 'Player';
+    $('whoName').textContent = cur || t('player');
     const h = holder();
     $('whoTop').textContent = h ? '👑 ' + h.n + '  ' + h.b : '';
   }
@@ -26,12 +36,12 @@
   function closeModal() { $('modal').hidden = true; }
   function nameModal(first) {
     const chips = Object.keys(lb).map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
-    openModal(`<h3>${first ? 'Welcome! Who is playing?' : 'Switch player'}</h3>
-      <p class="mp">Type your name. Your best score is saved under this name.</p>
-      <input id="nameIn" maxlength="14" autocomplete="off" placeholder="Your name" value="">
-      <button id="nameGo" class="go">Start playing</button>
-      ${chips ? '<p class="mp">Or pick a player:</p><div class="chips">' + chips + '</div>' : ''}
-      ${first ? '' : '<button id="nameX" class="ghost">Cancel</button>'}`);
+    openModal(`<h3>${first ? t('welcome') : t('switch')}</h3>
+      <p class="mp">${t('nameHelp')}</p>
+      <input id="nameIn" maxlength="14" autocomplete="off" placeholder="${t('namePh')}" value="">
+      <button id="nameGo" class="go">${t('start')}</button>
+      ${chips ? '<p class="mp">' + t('orPick') + '</p><div class="chips">' + chips + '</div>' : ''}
+      ${first ? '' : '<button id="nameX" class="ghost">' + t('cancel') + '</button>'}`);
     const go = n => { n = (n || '').trim().slice(0, 14); if (!n) { $('nameIn').focus(); return; }
       cur = n; ls.set('player2048', cur);
       if (!lb[cur]) { lb[cur] = { best: lb[cur] ? lb[cur].best : (Object.keys(lb).length === 0 && legacy ? legacy : 0), set: '' }; }
@@ -45,13 +55,13 @@
   let sgInst = 'veena';
   function sargamModal() {
     if (!soundOn) { soundOn = true; ls.set('sound2048', 'on'); showSnd(); }
-    const keys = SN.map((n, i) => `<button class="sgk" data-i="${i}"><b>${n}</b><small>${SE[i]}</small></button>`).join('') + `<button class="sgk" data-i="7"><b>ಸ'</b><small>Sa&#39;</small></button>`;
-    openModal(`<h3>🎵 ಸ್ವರ (Sargam)</h3>
-      <div class="chips" id="sgInst"><button class="chip" data-s="veena">Veena</button><button class="chip" data-s="bansuri">Flute</button><button class="chip" data-s="sitar">Sitar</button></div>
+    const keys = SE.map((n, i) => `<button class="sgk" data-i="${i}"><b>${n}</b></button>`).join('') + `<button class="sgk" data-i="7"><b>Sa&#39;</b></button>`;
+    openModal(`<h3>🎵 Sargam</h3>
+      <div class="chips" id="sgInst"><button class="chip" data-s="veena">Veena</button><button class="chip" data-s="bansuri">Flute</button><button class="chip" data-s="sitar">Sitar</button><button class="chip" data-s="sax">Sax</button></div>
       <div class="sgrid">${keys}</div>
-      <button id="sgPlay" class="go">▶ ಆರೋಹಣ ↑ ಅವರೋಹಣ ↓</button>
-      <p class="mp">ಸ ರಿ ಗ ಮ ಪ ದ ನಿ ಸ' | ಸ' ನಿ ದ ಪ ಮ ಗ ರಿ ಸ</p>
-      <button id="sgX" class="ghost">Close</button>`);
+      <button id="sgPlay" class="go">▶ ${t('aroAva')}</button>
+      <p class="mp">Sa Ri Ga Ma Pa Dha Ni Sa' | Sa' Ni Dha Pa Ma Ga Ri Sa</p>
+      <button id="sgX" class="ghost">${t('close')}</button>`);
     const mark = () => document.querySelectorAll('#sgInst .chip').forEach(c => c.style.outline = c.dataset.s === sgInst ? '3px solid var(--btn)' : 'none');
     mark();
     document.querySelectorAll('#sgInst .chip').forEach(c => c.onclick = () => { sgInst = c.dataset.s; mark(); playSw(sgInst, 0, 0.6, 0.3, 0); });
@@ -64,11 +74,16 @@
     };
     $('sgX').onclick = closeModal;
   }
+  function langModal() {
+    openModal(`<h3>🌐 ${t('langT')}</h3><div class="langs">` + Object.keys(LANGS).map(k => `<button class="lg ${k === lang ? 'on' : ''}" data-l="${k}">${LANGS[k]._n}</button>`).join('') + `</div><button id="lgX" class="ghost">${t('close')}</button>`);
+    document.querySelectorAll('.lg').forEach(b => b.onclick = () => { lang = b.dataset.l; ls.set('lang2048', lang); applyLang(); showWho(); if (!cur) {} closeModal(); });
+    $('lgX').onclick = closeModal;
+  }
   function boardModal() {
     const r = ranking(), medal = ['🥇', '🥈', '🥉'];
-    const rows = r.length ? r.map((x, i) => `<li class="${x.n === cur ? 'me' : ''}"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(x.n)}</span><b>${x.b}</b></li>`).join('') : '<li class="empty">No scores yet. Play a game!</li>';
-    openModal(`<h3>🏆 Leaderboard</h3><ol class="lbl">${rows}</ol>
-      <button id="lbSw" class="go">Switch player</button><button id="lbX" class="ghost">Close</button>`);
+    const rows = r.length ? r.map((x, i) => `<li class="${x.n === cur ? 'me' : ''}"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(x.n)}</span><b>${x.b}</b></li>`).join('') : '<li class="empty">' + t('noScores') + '</li>';
+    openModal(`<h3>🏆 ${t('board')}</h3><ol class="lbl">${rows}</ol>
+      <button id="lbSw" class="go">${t('switch')}</button><button id="lbX" class="ghost">${t('close')}</button>`);
     $('lbX').onclick = closeModal; $('lbSw').onclick = () => nameModal(false);
   }
 
@@ -324,20 +339,43 @@
   function bell(freq, dur, vol, delay) {
     [[1, 1], [2.76, 0.45], [5.4, 0.2], [8.93, 0.1]].forEach(p => tone(freq * p[0], dur * (p[1] > 0.3 ? 1 : 0.5), 'sine', vol * p[1], delay));
   }
+  function sax(freq, dur, vol, delay, glideTo) {
+    if (!soundOn) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t0 = ac.currentTime + (delay || 0), a = ac.createOscillator(), b = ac.createOscillator(), bg = ac.createGain(), mix = ac.createGain(),
+        lp = ac.createBiquadFilter(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+      a.type = 'sawtooth'; b.type = 'square'; bg.gain.value = 0.35;
+      const start = freq * 0.94;
+      [a, b].forEach(o => { o.frequency.setValueAtTime(start, t0); o.frequency.exponentialRampToValueAtTime(freq, t0 + 0.06); if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur); });
+      b.detune.value = 6;
+      l.frequency.value = 5.6; lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(freq * 0.014, t0 + Math.min(0.25, dur * 0.5)); l.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency);
+      lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 2.2;
+      f1.type = 'peaking'; f1.frequency.value = 900; f1.gain.value = 7; f1.Q.value = 1.2;
+      f2.type = 'peaking'; f2.frequency.value = 1900; f2.gain.value = 4; f2.Q.value = 1;
+      a.connect(mix); b.connect(bg); bg.connect(mix); mix.connect(lp); lp.connect(f1); f1.connect(f2); f2.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.04); g.gain.setValueAtTime(vol * 0.85, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      [a, b, l].forEach(o => { o.start(t0); o.stop(t0 + dur + 0.05); });
+      noise(Math.min(dur, 0.18), 4200, 2000, vol * 0.12, delay, 'bandpass');
+    } catch (e) {}
+  }
+  const BLUES = [1, 6 / 5, 4 / 3, 45 / 32, 3 / 2, 9 / 5];
+  const blues = i => 233.08 * BLUES[((i % 6) + 6) % 6] * Math.pow(2, Math.floor(i / 6));
   // ---- Sargam: Sa Ri Ga Ma Pa Dha Ni Sa ----
-  const SARGAM = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8], SN = ['ಸ', 'ರಿ', 'ಗ', 'ಮ', 'ಪ', 'ದ', 'ನಿ'], SE = ['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni'];
+  const SARGAM = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8], SE = ['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni'];
   const sarg = (i, base) => (base || 261.63) * SARGAM[((i % 7) + 7) % 7] * Math.pow(2, Math.floor(i / 7));
   function playSw(inst, i, dur, vol, delay) {
     const f = sarg(i);
     if (inst === 'bansuri') flute(f, dur || 0.5, vol || 0.28, delay);
+    else if (inst === 'sax') sax(f, (dur || 0.5) * 1.1, (vol || 0.28) * 0.85, delay);
     else if (inst === 'sitar') { pluck(f, (dur || 0.5) * 2.4, (vol || 0.28) + 0.1, delay, 1); pluck(f * 2, 0.5, 0.06, (delay || 0) + 0.05, 1); }
     else pluck(f, (dur || 0.5) * 2.2, (vol || 0.28) + 0.1, delay, 0);
   }
-  function swName(i) { return SN[((i % 7) + 7) % 7] + (i >= 7 ? "'" : ''); }
   let swT = null;
   function swFlash(i) {
     const e = $('swara'); if (!e) return;
-    e.textContent = swName(i) + '  ' + SE[((i % 7) + 7) % 7]; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+    e.textContent = SE[((i % 7) + 7) % 7] + (i >= 7 ? "'" : ''); e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
     clearTimeout(swT); swT = setTimeout(() => e.classList.remove('show'), 700);
   }
   const aroh = (inst, gap, delay0) => { for (let i = 0; i <= 7; i++) { playSw(inst, i, 0.4, 0.28, (delay0 || 0) + i * gap); } };
@@ -414,8 +452,15 @@
       over() { [3, 2, 1, 0].forEach((i, k) => bell(swar(i, 330), 1.6, 0.18, k * 0.3)); },
       mile(k) { for (let i = 0; i < 4 + k; i++) { bell(swar(i + 4, 392), 1.0, 0.17, i * 0.1); tone(210, 0.1, 'sine', 0.25, i * 0.1, 130); } },
       record() { for (let i = 0; i < 8; i++) bell(swar(i + 3, 392), 1.1, 0.16, i * 0.09); bell(swar(13, 392), 2.6, 0.22, 0.8); bell(swar(10, 392), 2.6, 0.18, 0.8); } },
-    sargamV: sargamPack('Sargam \u0cb8\u0cb0\u0cbf\u0c97\u0cae (Veena)', 'veena'),
-    sargamB: sargamPack('Sargam \u0cb8\u0cb0\u0cbf\u0c97\u0cae (Flute)', 'bansuri'),
+    sargamV: sargamPack('Sargam (Veena)', 'veena'),
+    sargamB: sargamPack('Sargam (Flute)', 'bansuri'),
+    sax: { name: 'Saxophone (jazz)',
+      move() { sax(blues(0), 0.1, 0.05, 0); },
+      merge(v) { const i = Math.max(0, lvl(v)); sax(blues(i - 1), 0.07, 0.16, 0); sax(blues(i), 0.55, 0.3, 0.07); },
+      win() { [0, 1, 2, 3, 4, 5, 7, 8, 10, 12].forEach((i, k) => sax(blues(i + 6), 0.17, 0.26, k * 0.15)); sax(blues(18), 1.6, 0.3, 1.6); },
+      over() { sax(blues(12), 1.5, 0.3, 0, blues(0)); },
+      mile(k) { [0, 2, 3, 4, 6, 8, 10].slice(0, 4 + k).forEach((i, n) => sax(blues(i + 6), 0.14, 0.26, n * 0.1)); sax(blues(14 + k), 0.9, 0.28, (4 + k) * 0.1); },
+      record() { [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach((i, n) => sax(blues(i + 3), 0.11, 0.26, n * 0.08)); sax(blues(18), 2.0, 0.32, 1.0, blues(17)); sax(blues(12), 2.0, 0.2, 1.0); } },
     shoot: { name: 'Shooting (pistol)',
       move() { noise(0.025, 6000, 2000, 0.05, 0, 'highpass'); },
       merge(v) { gunshot(0.4 + Math.min(lvl(v), 8) * 0.04, 0, lvl(v) >= 4); },
@@ -571,10 +616,10 @@
     celebrate();
     if (!won && !keepGoing && grid.some(row => row.includes(2048))) {
       won = true; tickStop(); sfx.win();
-      const bt = bestTimes(), old = bt[setKey]; let msg = 'You win!  ⏱ ' + fmt(elapsed);
-      if (old === undefined || Math.max(1, Math.round(elapsed)) < old) { bt[setKey] = Math.max(1, Math.round(elapsed)); ls.set('times2048', JSON.stringify(bt)); msg += old !== undefined ? '  🏅 New best time!' : '  🏅 Best time saved!'; }
+      const bt = bestTimes(), old = bt[setKey]; let msg = t('win') + '  ⏱ ' + fmt(elapsed);
+      if (old === undefined || Math.max(1, Math.round(elapsed)) < old) { bt[setKey] = Math.max(1, Math.round(elapsed)); ls.set('times2048', JSON.stringify(bt)); msg += old !== undefined ? '  🏅 ' + t('newBestTime') : '  🏅 ' + t('bestTimeSaved'); }
       showTimes(); showOverlay(msg, true);
-    } else if (!G2048.canMove(grid)) { tickStop(); sfx.over(); showOverlay('Game over  ⏱ ' + fmt(elapsed), false); }
+    } else if (!G2048.canMove(grid)) { tickStop(); sfx.over(); showOverlay(t('over') + '  ⏱ ' + fmt(elapsed), false); }
   }
 
   let fxOn = ls.get('fx2048') !== 'off';
@@ -590,9 +635,9 @@
     let delay = 200, did = false;
     MILES.forEach((m, k) => { if (mx >= m && !milestones.has(m)) { milestones.add(m); did = true; setTimeout(() => sfx.mile(k), delay); toast('🎉 ' + m + '!'); delay += 900; } });
     if (!tookTop && topAtStart > 0 && score > topAtStart) {
-      tookTop = true; recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('👑 ' + cur + ' is now #1!');
+      tookTop = true; recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('👑 ' + cur + ' ' + t('isNo1'));
     } else if (!recordShown && bestAtStart > 0 && score > bestAtStart) {
-      recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('🏆 New high score!');
+      recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('🏆 ' + t('newHigh'));
     }
   }
 
@@ -613,6 +658,7 @@
   $('fx').onclick = () => { fxOn = !fxOn; ls.set('fx2048', fxOn ? 'on' : 'off'); showFx(); };
   $('whoBtn').onclick = () => nameModal(false);
   $('boardBtn').onclick = boardModal;
+  $('langBtn').onclick = langModal;
   $('sgBtn').onclick = sargamModal;
   $('snd').onclick = () => { soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
   $('theme').onchange = e => { themeKey = e.target.value; ls.set('theme2048', themeKey); applyTheme(); render(); e.target.blur(); };
@@ -634,6 +680,6 @@
     act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
   }, { passive: true });
 
-  applyTheme(); showSnd(); showFx(); showWho(); ensureSet3D(); start();
+  applyLang(); applyTheme(); showSnd(); showFx(); showWho(); ensureSet3D(); start();
   if (!cur || !lb[cur]) { if (cur && !lb[cur]) lb[cur] = { best: 0, set: '' }; if (!cur) nameModal(true); else { saveLb(); showWho(); } }
 })();
