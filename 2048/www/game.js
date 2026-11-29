@@ -71,6 +71,7 @@
     tiffin: { name: '🍛 Indian Food', labels: ['🥥','🧆','🥟','🫓','🍚','🥘','🍲','🍮','🍵','☕','🍛'] },
     stones: { name: '💎 Jewellery', labels: ['🪨','🟡','⚪','🔹','🟢','🟣','🔵','❤️','🔷','💎','💍'] },
     specsorig: { name: '👓 Eyewear', labels: null },
+    shoes: { name: '👡 Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
     space: { name: '🚀 Space', labels: ['⭐','🌙','🪐','☄️','🌍','🌞','🛰️','🚀','👽','🌌','🏆'] }
   };
 
@@ -96,6 +97,11 @@
     TILESETS.stones.photos = true;
     TILESETS.stones.labels = window.GEM_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
   }
+  function initShoes() {
+    if (TILESETS.shoes.photos || !window.SHOE_PHOTOS) return;
+    TILESETS.shoes.photos = true;
+    TILESETS.shoes.labels = window.SHOE_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
+  }
   function initOrig() {
     if (TILESETS.specsorig.labels || !window.EYE_PHOTOS_ORIG) return;
     TILESETS.specsorig.labels = window.EYE_PHOTOS_ORIG.map(u => `<img class="photo orig" src="${u}" alt="">`);
@@ -104,6 +110,7 @@
     if (setKey === 'specsorig') { initOrig(); return; }
     if (setKey === 'tiffin') { initFood(); return; }
     if (setKey === 'stones') { initGems(); return; }
+    if (setKey === 'shoes') { initShoes(); return; }
     if (setKey === 'animals') { initAnimals(); return; }
     if (setKey === 'fruits') { initFruits(); return; }
     if (done3d[setKey] || !window.renderSet3D || !window.SET3D || !window.SET3D[setKey]) return;
@@ -256,7 +263,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Kolhapuri pair', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
