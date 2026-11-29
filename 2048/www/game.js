@@ -131,7 +131,7 @@
     shoes: { name: '👞 Festive Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
     lux: { name: '👑 Royal Luxury', labels: ['🎹','💎','✈️','🕯️','📿','🪑','🚢','💰','🏛️','🐎','👑'] },
     misc: { name: '🔮 Miscellaneous', labels: ['🫖','🍄','🧪','🪲','⏳','❤️','🧭','🏝️','🗝️','⌚','🔮'] },
-    dress: { name: '👗 Indian Dresses', labels: ['🥻','🥻','🥻','👘','👗','🤵','👗','🥻','👗','🥻','👑'] },
+    specsorig: { name: '👓 Eyewear', labels: null },
     dance: { name: '💃 Classical & Folk Dances', labels: ['💃','💃','👘','👗','👗','🕺','💃','🎭','🥻','👗','🎭'] },
   };
 
@@ -172,11 +172,6 @@
     TILESETS.misc.photos = true;
     TILESETS.misc.labels = window.MISC_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
   }
-  function initDress() {
-    if (TILESETS.dress.photos || !window.DRESS_PHOTOS) return;
-    TILESETS.dress.photos = true;
-    TILESETS.dress.labels = window.DRESS_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
-  }
   function initDance() {
     if (TILESETS.dance.photos || !window.DANCE_PHOTOS) return;
     TILESETS.dance.photos = true;
@@ -193,7 +188,6 @@
     if (setKey === 'shoes') { initShoes(); return; }
     if (setKey === 'lux') { initLux(); return; }
     if (setKey === 'misc') { initMisc(); return; }
-    if (setKey === 'dress') { initDress(); return; }
     if (setKey === 'dance') { initDance(); return; }
     if (setKey === 'animals') { initAnimals(); return; }
     if (setKey === 'fruits') { initFruits(); return; }
