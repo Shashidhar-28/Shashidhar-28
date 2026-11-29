@@ -128,13 +128,11 @@
     veg: { name: '🥕 Vegetables', labels: ['🌶️','🫛','🥒','🥕','🍅','🧅','🍆','🥒','🥦','🥬','🎃'] },
     tiffin: { name: '🍛 Indian Food', labels: ['🥥','🧆','🥟','🫓','🍚','🥘','🍲','🍮','🍵','☕','🍛'] },
     stones: { name: '💎 Jewellery', labels: ['🪨','🟡','⚪','🔹','🟢','🟣','🔵','❤️','🔷','💎','💍'] },
-    specsorig: { name: '👓 Eyewear', labels: null },
     shoes: { name: '👞 Festive Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
     lux: { name: '👑 Royal Luxury', labels: ['🎹','💎','✈️','🕯️','📿','🪑','🚢','💰','🏛️','🐎','👑'] },
     misc: { name: '🔮 Miscellaneous', labels: ['🫖','🍄','🧪','🪲','⏳','❤️','🧭','🏝️','🗝️','⌚','🔮'] },
     dress: { name: '👗 Indian Dresses', labels: ['🥻','🥻','🥻','👘','👗','🤵','👗','🥻','👗','🥻','👑'] },
     dance: { name: '💃 Classical & Folk Dances', labels: ['💃','💃','👘','👗','👗','🕺','💃','🎭','🥻','👗','🎭'] },
-    space: { name: '🚀 Space', labels: ['⭐','🌙','🪐','☄️','🌍','🌞','🛰️','🚀','👽','🌌','🏆'] }
   };
 
 
