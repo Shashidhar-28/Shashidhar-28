@@ -359,10 +359,12 @@
     tone(110, 0.22, 'sine', 0.5, d, 60); tone(110, 0.3, 'sine', 0.55, d + 0.56, 55);
     noise(1.1, 9000, 3500, 0.12, d + 0.56, 'highpass');                       // cymbal crash
   }
+  // Celebration layer: only light, pack-friendly extras. Instrument packs (tabla, veena, flute, sax, bells...)
+  // celebrate with their OWN instrument only, so nothing harsh is mixed on top.
   const party = (kind, k) => {
-    if (kind === 'win') { sparkle(0.6, 12); firework(0.9, 1); firework(1.6, 1.18); firework(2.3, 0.9); applause(3.6, 0.22, 1.0); }
-    else if (kind === 'mile') { sparkle(0.12, 6 + k * 2); applause(1.1 + k * 0.4, 0.15 + k * 0.02, 0.2); if (k >= 1) firework(0.25, 1 + k * 0.06); }
-    else { sparkle(0.5, 10); firework(0.55, 1.1); firework(1.15, 0.95); applause(2.6, 0.2, 0.5); }
+    const fx = (PACKS[packKey] || {}).fx;
+    if (fx === 'spark') { sparkle(kind === 'win' ? 0.6 : 0.3, kind === 'win' ? 12 : 6 + (k || 0)); }
+    else if (fx === 'soft') { sparkle(kind === 'win' ? 0.6 : 0.3, kind === 'win' ? 10 : 5); applause(kind === 'win' ? 2.4 : 1.2, 0.07, 0.9); }
   };
   // ---- Indian instrument synthesis (raga Bhupali: Sa Re Ga Pa Dha) ----
   const RAGA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
@@ -482,21 +484,21 @@
     noise(0.025, 5200, 2200, v * 0.55, d, 'bandpass');
   }
   const PACKS = {
-    classic: { name: 'Classic',
+    classic: { name: 'Classic', fx: 'soft',
       move() { tone(220, 0.09, 'triangle', 0.22, 0, 150); noise(0.05, 2200, 700, 0.08, 0, 'bandpass'); },
       merge(v) { const f = 330 * Math.pow(1.12, lvl(v)); tone(f, 0.16, 'sine', 0.18); tone(f * 1.5, 0.12, 'sine', 0.08, 0.04); },
       win() { fanfare(0, 0.2); },
       over() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'sawtooth', 0.1, i * 0.16)); },
       mile(k) { [523, 659, 784, 1047, 1319].slice(0, 3 + k).forEach((f, i, a) => brass(f, i === a.length - 1 ? 0.7 : 0.12, 0.17, i * 0.1)); tone(110, 0.2, 'sine', 0.4, 0, 60); },
       record() { brass(523, 0.14, 0.2, 0); brass(659, 0.14, 0.2, 0.15); brass(784, 0.14, 0.2, 0.3); [659, 784, 1047, 1319].forEach(f => brass(f, 1.3, 0.16, 0.48)); tone(110, 0.3, 'sine', 0.5, 0.48, 55); } },
-    pop: { name: 'Bubble pop',
+    pop: { name: 'Bubble pop', fx: 'spark',
       move() { tone(520, 0.07, 'sine', 0.2, 0, 300); tone(780, 0.04, 'sine', 0.06, 0.03, 500); },
       merge(v) { const f = 260 + lvl(v) * 40; tone(f, 0.11, 'sine', 0.22, 0, f * 3); tone(f * 2, 0.06, 'sine', 0.1, 0.07, f * 4); },
       win() { [400, 500, 640, 800, 1000, 1280].forEach((f, i) => tone(f, 0.12, 'sine', 0.2, i * 0.07, f * 2)); },
       over() { [500, 420, 340, 260].forEach((f, i) => tone(f, 0.18, 'sine', 0.2, i * 0.15, f * 0.5)); },
       mile(k) { for (let i = 0; i < 4 + k * 2; i++) { const f = 350 + i * 90; tone(f, 0.1, 'sine', 0.2, i * 0.06, f * 2.2); } },
       record() { for (let i = 0; i < 12; i++) { const f = 400 + i * 110; tone(f, 0.12, 'sine', 0.18, i * 0.055, f * 2); } [784, 988, 1175, 1568].forEach(f => tone(f, 0.7, 'sine', 0.12, 0.7)); } },
-    chime: { name: 'Soft chime',
+    chime: { name: 'Soft chime', fx: 'spark',
       move() { tone(660, 0.3, 'sine', 0.16); tone(1320, 0.18, 'sine', 0.05); },
       merge(v) { const f = 392 * Math.pow(1.1, lvl(v)); tone(f, 0.5, 'sine', 0.16); tone(f * 2.76, 0.3, 'sine', 0.05); tone(f * 4.1, 0.2, 'sine', 0.025); },
       win() { [523, 659, 784].forEach(f => { tone(f, 0.9, 'sine', 0.13, 0); tone(f * 2, 0.6, 'sine', 0.04, 0); }); tone(1047, 1.0, 'sine', 0.14, 0.3); },
