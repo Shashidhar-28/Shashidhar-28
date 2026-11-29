@@ -7,6 +7,49 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
+  // ---------- Players & leaderboard (stored on this phone) ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let lb; try { lb = JSON.parse(ls.get('lb2048') || '{}') || {}; } catch (e) { lb = {}; }
+  let cur = ls.get('player2048') || '';
+  const legacy = +ls.get('best2048') || 0;
+  function saveLb() { ls.set('lb2048', JSON.stringify(lb)); }
+  const playerBest = () => (lb[cur] && lb[cur].best) || 0;
+  function ranking() { return Object.keys(lb).map(n => ({ n, b: lb[n].best || 0, s: lb[n].set || '' })).sort((a, b) => b.b - a.b); }
+  function topOther() { let m = 0; Object.keys(lb).forEach(n => { if (n !== cur && (lb[n].best || 0) > m) m = lb[n].best; }); return m; }
+  function holder() { const r = ranking(); return r.length && r[0].b > 0 ? r[0] : null; }
+  function showWho() {
+    $('whoName').textContent = cur || 'Player';
+    const h = holder();
+    $('whoTop').textContent = h ? '👑 ' + h.n + '  ' + h.b : '';
+  }
+  function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; }
+  function closeModal() { $('modal').hidden = true; }
+  function nameModal(first) {
+    const chips = Object.keys(lb).map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+    openModal(`<h3>${first ? 'Welcome! Who is playing?' : 'Switch player'}</h3>
+      <p class="mp">Type your name. Your best score is saved under this name.</p>
+      <input id="nameIn" maxlength="14" autocomplete="off" placeholder="Your name" value="">
+      <button id="nameGo" class="go">Start playing</button>
+      ${chips ? '<p class="mp">Or pick a player:</p><div class="chips">' + chips + '</div>' : ''}
+      ${first ? '' : '<button id="nameX" class="ghost">Cancel</button>'}`);
+    const go = n => { n = (n || '').trim().slice(0, 14); if (!n) { $('nameIn').focus(); return; }
+      cur = n; ls.set('player2048', cur);
+      if (!lb[cur]) { lb[cur] = { best: lb[cur] ? lb[cur].best : (Object.keys(lb).length === 0 && legacy ? legacy : 0), set: '' }; }
+      saveLb(); closeModal(); showWho(); start(); };
+    $('nameGo').onclick = () => go($('nameIn').value);
+    $('nameIn').onkeydown = e => { if (e.key === 'Enter') go($('nameIn').value); };
+    document.querySelectorAll('#modalBody .chip').forEach(b => b.onclick = () => go(b.dataset.n));
+    if ($('nameX')) $('nameX').onclick = closeModal;
+    setTimeout(() => $('nameIn').focus(), 50);
+  }
+  function boardModal() {
+    const r = ranking(), medal = ['🥇', '🥈', '🥉'];
+    const rows = r.length ? r.map((x, i) => `<li class="${x.n === cur ? 'me' : ''}"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(x.n)}</span><b>${x.b}</b></li>`).join('') : '<li class="empty">No scores yet. Play a game!</li>';
+    openModal(`<h3>🏆 Leaderboard</h3><ol class="lbl">${rows}</ol>
+      <button id="lbSw" class="go">Switch player</button><button id="lbX" class="ghost">Close</button>`);
+    $('lbX').onclick = closeModal; $('lbSw').onclick = () => nameModal(false);
+  }
+
   // ---------- Colour themes ----------
   // tiles: 11 colours for 2..2048, big: colour for >2048. dark/light = text colour on tiles
   const THEMES = {
@@ -230,7 +273,7 @@
   function showSnd() { $('snd').textContent = soundOn ? '🔊' : '🔇'; }
 
   // ---------- Board ----------
-  let grid, score, best, prev, won, keepGoing, bestAtStart, recordShown, milestones;
+  let grid, score, best, prev, won, keepGoing, bestAtStart, recordShown, milestones, topAtStart = 0, tookTop = false;
   // ---------- Timer & best times ----------
   let elapsed = 0, lastTick = 0, ticking = false, timerH = null;
   const fmt = s => { s = Math.floor(s); const m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; };
@@ -337,21 +380,21 @@
     grid = Array.from({ length: N }, () => Array(N).fill(0));
     score = 0; prev = null; won = false; keepGoing = false;
     tickStop(); elapsed = 0; wasTicking = false; showTimes();
-    best = +ls.get('best2048') || 0; bestAtStart = best; recordShown = false; milestones = new Set();
+    best = playerBest(); bestAtStart = best; topAtStart = topOther(); tookTop = false; recordShown = false; milestones = new Set();
     G2048.addRandom(grid); G2048.addRandom(grid);
     $('overlay').hidden = true;
     render();
   }
 
   function act(dir) {
-    if (!$('overlay').hidden) return;
+    if (!$('overlay').hidden || !$('modal').hidden || !cur) return;
     const r = G2048.move(grid, dir);
     if (!r.moved) return;
     tickStart();
     prev = { grid: grid.map(x => x.slice()), score };
     const merged = mergedCells(grid, r.grid);
     grid = r.grid; score += r.score;
-    if (score > best) { best = score; ls.set('best2048', best); }
+    if (score > best) { best = score; lb[cur] = { best: score, set: setKey, t: Date.now() }; saveLb(); showWho(); }
     const pos = G2048.addRandom(grid);
     render(pos, merged);
     if (fxOn) merged.forEach(k => { const [a, b] = k.split(',').map(Number); burst(a, b, grid[a][b] >= 128); });
@@ -379,7 +422,9 @@
     let mx = 0; grid.forEach(r => r.forEach(v => { if (v > mx) mx = v; }));
     let delay = 200, did = false;
     MILES.forEach((m, k) => { if (mx >= m && !milestones.has(m)) { milestones.add(m); did = true; setTimeout(() => sfx.mile(k), delay); toast('🎉 ' + m + '!'); delay += 900; } });
-    if (!recordShown && bestAtStart > 0 && score > bestAtStart) {
+    if (!tookTop && topAtStart > 0 && score > topAtStart) {
+      tookTop = true; recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('👑 ' + cur + ' is now #1!');
+    } else if (!recordShown && bestAtStart > 0 && score > bestAtStart) {
       recordShown = true; setTimeout(() => sfx.record(), did ? delay : 250); toast('🏆 New high score!');
     }
   }
@@ -399,13 +444,15 @@
   };
   $('sndpack').onchange = e => { packKey = e.target.value; ls.set('pack2048', packKey); if (!soundOn) { soundOn = true; ls.set('sound2048', 'on'); showSnd(); } sfx.merge(64); e.target.blur(); };
   $('fx').onclick = () => { fxOn = !fxOn; ls.set('fx2048', fxOn ? 'on' : 'off'); showFx(); };
+  $('whoBtn').onclick = () => nameModal(false);
+  $('boardBtn').onclick = boardModal;
   $('snd').onclick = () => { soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
   $('theme').onchange = e => { themeKey = e.target.value; ls.set('theme2048', themeKey); applyTheme(); render(); e.target.blur(); };
   $('tileset').onchange = e => { setKey = e.target.value; ls.set('tiles2048', setKey); ensureSet3D(); showTimes(); render(); e.target.blur(); };
 
   const keys = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3 };
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'SELECT') return;
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || !$('modal').hidden) return;
     if (e.key in keys) { e.preventDefault(); act(keys[e.key]); }
   });
 
@@ -419,5 +466,6 @@
     act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
   }, { passive: true });
 
-  applyTheme(); showSnd(); showFx(); ensureSet3D(); start();
+  applyTheme(); showSnd(); showFx(); showWho(); ensureSet3D(); start();
+  if (!cur || !lb[cur]) { if (cur && !lb[cur]) lb[cur] = { best: 0, set: '' }; if (!cur) nameModal(true); else { saveLb(); showWho(); } }
 })();
