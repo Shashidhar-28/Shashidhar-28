@@ -285,7 +285,9 @@
     const conv = ac.createConvolver(), len = Math.floor(ac.sampleRate * 1.7), ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
     conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.26;
-    bus.connect(comp); bus.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+    const mg = ac.createGain(); mg.gain.value = 0.8;
+    bus.connect(comp); bus.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(lim); lim.connect(mg); mg.connect(ac.destination);
   }
   function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
@@ -462,26 +464,23 @@
     tone(150, big ? 0.22 : 0.14, 'sine', vol * 0.9, delay, 42);       // thump
   }
   // ---- drum building blocks: deep dhol/bayan bass + tabla dayan ----
-  function kick(delay, vol, lowScale) {
+  function kick(delay, vol, lowScale) {                            // deep dhol/bass drum: clean sub, no harsh click
     const d = delay || 0, v = vol || 0.8, s = lowScale || 1;
-    tone(78 * s, 0.4, 'sine', 0.75 * v, d, 36 * s);              // sub boom (big speakers)
-    tone(165 * s, 0.2, 'sine', 0.55 * v, d, 70 * s);             // body punch
-    tone(340 * s, 0.07, 'triangle', 0.18 * v, d, 150 * s);       // upper harmonic so phone speakers hear it too
-    noise(0.03, 3800, 900, 0.16 * v, d, 'lowpass');              // skin click
+    tone(72 * s, 0.38, 'sine', 0.42 * v, d, 40 * s);              // sub boom
+    tone(150 * s, 0.16, 'sine', 0.26 * v, d, 70 * s);             // body punch
+    noise(0.025, 1800, 500, 0.05 * v, d, 'lowpass');              // soft skin thud
   }
   function bayan(delay, pitch, vol) {                              // tabla bass drum: pitch bends upward
     const d = delay || 0, p = pitch || 1, v = vol || 0.5;
-    tone(95 * p, 0.34, 'sine', 0.55 * v, d, 150 * p);
-    tone(48 * p, 0.34, 'sine', 0.45 * v, d, 72 * p);
-    tone(285 * p, 0.12, 'triangle', 0.1 * v, d, 420 * p);
-    noise(0.03, 2400, 700, 0.1 * v, d, 'bandpass');
+    tone(100 * p, 0.32, 'sine', 0.4 * v, d, 145 * p);
+    tone(200 * p, 0.12, 'sine', 0.1 * v, d, 240 * p);
+    noise(0.02, 1500, 500, 0.04 * v, d, 'lowpass');
   }
-  function dayan(delay, pitch, vol) {                              // tabla treble drum: bright ringing "na/tin"
+  function dayan(delay, pitch, vol) {                              // tabla treble drum: clean ringing "na/tin"
     const d = delay || 0, p = pitch || 1, v = vol || 0.2;
-    tone(430 * p, 0.28, 'sine', v, d, 405 * p);
-    tone(430 * p * 2.0, 0.16, 'sine', v * 0.4, d, 400 * p * 2.0);
-    tone(430 * p * 2.9, 0.1, 'sine', v * 0.2, d);
-    noise(0.025, 5200, 2200, v * 0.55, d, 'bandpass');
+    tone(430 * p, 0.26, 'sine', v * 0.8, d, 410 * p);
+    tone(430 * p * 2.0, 0.14, 'sine', v * 0.2, d, 405 * p * 2.0);
+    noise(0.015, 3500, 1800, v * 0.12, d, 'bandpass');
   }
   const PACKS = {
     classic: { name: 'Classic', fx: 'soft',
@@ -513,15 +512,15 @@
       mile(k) { for (let i = 0; i < 5 + k; i++) tone(440 * Math.pow(1.122, i * 2), 0.07, 'square', 0.09, i * 0.06); tone(1760, 0.3, 'square', 0.08, (5 + k) * 0.06); },
       record() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.09, i * 0.08)); [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'square', 0.07, 0.75)); } },
     drum: { name: 'Drums & tabla (deep bass)',
-      move() { bayan(0, 0.5, 0.45); dayan(0.03, 1, 0.1); },
-      merge(v) { const i = Math.max(0, lvl(v)); kick(0, 0.75 + Math.min(i, 8) * 0.03); dayan(0.04, 1 + i * 0.07, 0.2); bayan(0.1, 0.8 + i * 0.03, 0.4); if (i >= 3) dayan(0.17, 1.4 + i * 0.05, 0.14); },
-      win() { const P = [[0, 'k'], [0.2, 'd'], [0.4, 'b'], [0.6, 'd'], [0.8, 'k'], [1.0, 'd'], [1.15, 'd'], [1.3, 'b'], [1.5, 'k'], [1.7, 'd'], [1.85, 'b'], [2.0, 'd']];
-        P.forEach(p => { if (p[1] === 'k') kick(p[0], 0.95); else if (p[1] === 'b') bayan(p[0], 1, 0.55); else dayan(p[0], 1.1, 0.26); });
-        kick(2.25, 1.2); dayan(2.25, 0.9, 0.3); },
-      over() { [0, 0.28, 0.6].forEach((d, i) => kick(d, 1.1 - i * 0.1, 1 - i * 0.18)); noise(0.9, 800, 80, 0.12, 0.5, 'lowpass'); },
-      mile(k) { const n = 4 + k; for (let i = 0; i < n; i++) { if (i % 2 === 0) kick(i * 0.1, 0.8); else dayan(i * 0.1, 1.1 + i * 0.05, 0.24); } kick(n * 0.1 + 0.05, 1.05); },
-      record() { for (let r = 0; r < 3; r++) { const o = r * 0.55; kick(o, 0.95); dayan(o + 0.14, 1.2, 0.25); dayan(o + 0.28, 1.4, 0.25); bayan(o + 0.42, 1, 0.5); }
-        kick(1.75, 1.25); dayan(1.75, 0.9, 0.3); } },
+      move() { bayan(0, 0.55, 0.5); },
+      merge(v) { const i = Math.max(0, lvl(v)); bayan(0, 0.8 + i * 0.03, 0.55); dayan(0, 1 + i * 0.06, 0.2); if (i >= 3) kick(0.12, 0.7); if (i >= 5) dayan(0.2, 1.4 + i * 0.04, 0.16); },
+      win() { const P = [[0, 'k'], [0.3, 'd'], [0.6, 'b'], [0.9, 'd'], [1.2, 'k'], [1.5, 'd'], [1.65, 'd'], [1.8, 'b'], [2.1, 'd'], [2.25, 'd'], [2.4, 'b']];
+        P.forEach(p => { if (p[1] === 'k') kick(p[0], 0.9); else if (p[1] === 'b') bayan(p[0], 1, 0.55); else dayan(p[0], 1.1, 0.24); });
+        kick(2.75, 1); dayan(2.75, 0.95, 0.26); },
+      over() { [0, 0.4, 0.85].forEach((d, i) => kick(d, 1 - i * 0.15, 1 - i * 0.15)); },
+      mile(k) { const n = 3 + k; for (let i = 0; i < n; i++) { if (i % 2 === 0) bayan(i * 0.14, 1, 0.5); else dayan(i * 0.14, 1.1 + i * 0.05, 0.22); } kick(n * 0.14 + 0.05, 0.9); },
+      record() { for (let r = 0; r < 3; r++) { const o = r * 0.7; kick(o, 0.85); dayan(o + 0.2, 1.2, 0.22); dayan(o + 0.38, 1.4, 0.22); bayan(o + 0.55, 1, 0.5); }
+        kick(2.2, 1); dayan(2.2, 0.95, 0.26); } },
     sitar: { name: 'Sitar & Veena (Indian)',
       move() { pluck(swar(-3, 261.63), 0.6, 0.28, 0, 1); },
       merge(v) { const i = lvl(v), f = swar(i); pluck(f, 1.4, 0.4, 0, 1); pluck(f * 2, 0.9, 0.12, 0.07, 1); pluck(swar(i + 1), 0.8, 0.1, 0.18, 1); },
