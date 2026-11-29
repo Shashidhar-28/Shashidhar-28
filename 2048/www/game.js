@@ -32,8 +32,8 @@
     const h = holder();
     $('whoTop').textContent = h ? '👑 ' + h.n + '  ' + h.b : '';
   }
-  function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; }
-  function closeModal() { $('modal').hidden = true; }
+  function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; document.documentElement.classList.add('mo'); }
+  function closeModal() { $('modal').hidden = true; document.documentElement.classList.remove('mo'); }
   function nameModal(first) {
     const chips = Object.keys(lb).map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
     openModal(`<h3>${first ? t('welcome') : t('switch')}</h3>
@@ -264,12 +264,26 @@
   fillSelect($('tileset'), TILESETS, setKey);
 
   // ---------- Sound (Web Audio, no files needed) ----------
-  let ac = null;
+  let ac = null, audioBlocked = false, swipeNow = false, hintShown = false;
+  // Only play when the audio engine is really running. A suspended engine (browsers block it until a tap)
+  // would otherwise queue sounds and release them all at once later, as the "wrong" sounds.
+  function audioOK() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') {
+        ac.resume(); audioBlocked = true;
+        if (swipeNow && !hintShown) { hintShown = true; setTimeout(() => toast('🔊 ' + t('tapSound')), 30); }
+        return false;
+      }
+      audioBlocked = false; return true;
+    } catch (e) { return false; }
+  }
+  function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
   function tone(freq, dur, type, vol, delay, slideTo) {
     if (!soundOn) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!audioOK()) return;
       const t0 = ac.currentTime + (delay || 0);
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = type || 'sine';
@@ -287,8 +301,7 @@
   function noise(dur, f0, f1, vol, delay, type) {
     if (!soundOn) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!audioOK()) return;
       if (!nbuf) { nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
       const t0 = ac.currentTime + (delay || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
       s.buffer = nbuf; f.type = type || 'lowpass';
@@ -304,8 +317,7 @@
   function pluck(freq, dur, vol, delay, bright) {
     if (!soundOn) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!audioOK()) return;
       const key = Math.round(freq) + '_' + dur + '_' + (bright || 0);
       let buf = pluckCache[key];
       if (!buf) {
@@ -324,8 +336,7 @@
   function flute(freq, dur, vol, delay) {
     if (!soundOn) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!audioOK()) return;
       const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), o2 = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
       o.type = 'sine'; o2.type = 'sine'; o.frequency.value = freq; o2.frequency.value = freq * 2;
       l.frequency.value = 5.2; lg.gain.value = freq * 0.012; l.connect(lg); lg.connect(o.frequency);
@@ -342,8 +353,7 @@
   function sax(freq, dur, vol, delay, glideTo) {
     if (!soundOn) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!audioOK()) return;
       const t0 = ac.currentTime + (delay || 0), a = ac.createOscillator(), b = ac.createOscillator(), bg = ac.createGain(), mix = ac.createGain(),
         lp = ac.createBiquadFilter(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
       a.type = 'sawtooth'; b.type = 'square'; bg.gain.value = 0.35;
@@ -382,7 +392,7 @@
   const avaroh = (inst, gap, delay0) => { for (let i = 7; i >= 0; i--) { playSw(inst, i, 0.4, 0.28, (delay0 || 0) + (7 - i) * gap); } };
   function sargamPack(name, inst) {
     return { name,
-      move() { tone(300, 0.04, 'triangle', 0.05, 0, 220); },
+      move() { playSw(inst, 0, 0.3, 0.16, 0); },
       merge(v) { const i = Math.max(0, lvl(v)); playSw(inst, i, 0.55, 0.3, 0); swFlash(i); },
       win() { aroh(inst, 0.2, 0); playSw(inst, 7, 1.2, 0.3, 1.7); },
       over() { avaroh(inst, 0.24, 0); },
@@ -397,56 +407,56 @@
   }
   const PACKS = {
     classic: { name: 'Classic',
-      move() { tone(220, 0.07, 'triangle', 0.08, 0, 160); },
+      move() { tone(220, 0.09, 'triangle', 0.22, 0, 150); noise(0.05, 2200, 700, 0.08, 0, 'bandpass'); },
       merge(v) { const f = 330 * Math.pow(1.12, lvl(v)); tone(f, 0.16, 'sine', 0.18); tone(f * 1.5, 0.12, 'sine', 0.08, 0.04); },
       win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.18, i * 0.12)); },
       over() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'sawtooth', 0.1, i * 0.16)); },
       mile(k) { const n = [523, 659, 784, 1047, 1319, 1568].slice(0, 3 + k); n.forEach((f, i) => { tone(f, 0.22, 'triangle', 0.17, i * 0.09); tone(f * 2, 0.12, 'sine', 0.05, i * 0.09); }); },
       record() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]].forEach(a => { tone(a[0], 0.4, 'sawtooth', 0.07, a[1]); tone(a[0], 0.4, 'triangle', 0.12, a[1]); }); [1568, 1760, 2093, 2349, 2637].forEach((f, i) => tone(f, 0.18, 'sine', 0.07, 0.6 + i * 0.07)); tone(1047, 0.9, 'triangle', 0.15, 0.55); tone(1319, 0.9, 'triangle', 0.12, 0.55); tone(1568, 0.9, 'triangle', 0.12, 0.55); } },
     pop: { name: 'Bubble pop',
-      move() { tone(520, 0.05, 'sine', 0.07, 0, 300); },
+      move() { tone(520, 0.07, 'sine', 0.2, 0, 300); tone(780, 0.04, 'sine', 0.06, 0.03, 500); },
       merge(v) { const f = 260 + lvl(v) * 40; tone(f, 0.11, 'sine', 0.22, 0, f * 3); tone(f * 2, 0.06, 'sine', 0.1, 0.07, f * 4); },
       win() { [400, 500, 640, 800, 1000, 1280].forEach((f, i) => tone(f, 0.12, 'sine', 0.2, i * 0.07, f * 2)); },
       over() { [500, 420, 340, 260].forEach((f, i) => tone(f, 0.18, 'sine', 0.2, i * 0.15, f * 0.5)); },
       mile(k) { for (let i = 0; i < 4 + k * 2; i++) { const f = 350 + i * 90; tone(f, 0.1, 'sine', 0.2, i * 0.06, f * 2.2); } },
       record() { for (let i = 0; i < 12; i++) { const f = 400 + i * 110; tone(f, 0.12, 'sine', 0.18, i * 0.055, f * 2); } [784, 988, 1175, 1568].forEach(f => tone(f, 0.7, 'sine', 0.12, 0.7)); } },
     chime: { name: 'Soft chime',
-      move() { tone(660, 0.12, 'sine', 0.05); },
+      move() { tone(660, 0.3, 'sine', 0.16); tone(1320, 0.18, 'sine', 0.05); },
       merge(v) { const f = 392 * Math.pow(1.1, lvl(v)); tone(f, 0.5, 'sine', 0.16); tone(f * 2.76, 0.3, 'sine', 0.05); tone(f * 4.1, 0.2, 'sine', 0.025); },
       win() { [523, 659, 784].forEach(f => { tone(f, 0.9, 'sine', 0.13, 0); tone(f * 2, 0.6, 'sine', 0.04, 0); }); tone(1047, 1.0, 'sine', 0.14, 0.3); },
       over() { tone(220, 1.0, 'sine', 0.16); tone(207, 1.0, 'sine', 0.12, 0.05); tone(110, 1.2, 'sine', 0.12, 0.1); },
       mile(k) { const base = 523 * Math.pow(1.0595, k * 2); [1, 1.25, 1.5, 2].slice(0, 3 + (k > 1 ? 1 : 0)).forEach((m, i) => { tone(base * m, 1.0, 'sine', 0.13, i * 0.12); tone(base * m * 2.76, 0.5, 'sine', 0.04, i * 0.12); }); },
       record() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone(f, 1.4, 'sine', 0.12, i * 0.14); tone(f * 2.76, 0.6, 'sine', 0.04, i * 0.14); }); tone(2093, 1.5, 'sine', 0.09, 0.9); } },
     arcade: { name: 'Arcade (retro)',
-      move() { tone(330, 0.05, 'square', 0.05); },
+      move() { tone(330, 0.07, 'square', 0.13); tone(440, 0.05, 'square', 0.08, 0.05); },
       merge(v) { const f = 392 * Math.pow(1.09, lvl(v)); tone(f, 0.07, 'square', 0.09); tone(f * 1.5, 0.12, 'square', 0.09, 0.07); },
       win() { [392, 523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.11, 'square', 0.09, i * 0.09)); },
       over() { [440, 392, 349, 294, 220].forEach((f, i) => tone(f, 0.17, 'square', 0.08, i * 0.13, f * 0.85)); },
       mile(k) { for (let i = 0; i < 5 + k; i++) tone(440 * Math.pow(1.122, i * 2), 0.07, 'square', 0.09, i * 0.06); tone(1760, 0.3, 'square', 0.08, (5 + k) * 0.06); },
       record() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.09, i * 0.08)); [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'square', 0.07, 0.75)); } },
     drum: { name: 'Drums & tabla',
-      move() { noise(0.04, 1800, 600, 0.08, 0, 'bandpass'); tone(180, 0.06, 'sine', 0.08, 0, 120); },
+      move() { noise(0.05, 1800, 600, 0.2, 0, 'bandpass'); tone(180, 0.09, 'sine', 0.28, 0, 110); },
       merge(v) { const f = 130 + lvl(v) * 14; tone(f, 0.16, 'sine', 0.35, 0, f * 0.5); noise(0.05, 3000, 800, 0.1, 0, 'bandpass'); tone(f * 2.4, 0.1, 'triangle', 0.1, 0.07, f * 1.8); },
       win() { [0, 0.14, 0.28, 0.42].forEach((d, i) => { tone(140 + i * 25, 0.2, 'sine', 0.4, d, 70); noise(0.06, 3500, 900, 0.12, d, 'bandpass'); }); tone(880, 0.5, 'triangle', 0.1, 0.55); tone(1175, 0.7, 'triangle', 0.1, 0.65); },
       over() { [0, 0.2, 0.4].forEach((d, i) => tone(150 - i * 25, 0.4, 'sine', 0.4, d, 55)); noise(0.5, 900, 120, 0.12, 0.4, 'lowpass'); },
       mile(k) { for (let i = 0; i < 4 + k; i++) { tone(150 + (i % 2) * 40, 0.12, 'sine', 0.35, i * 0.09, 80); noise(0.04, 3200, 900, 0.1, i * 0.09, 'bandpass'); } tone(1047, 0.4, 'triangle', 0.1, (4 + k) * 0.09); },
       record() { for (let i = 0; i < 8; i++) { tone(140 + (i % 3) * 30, 0.12, 'sine', 0.38, i * 0.08, 75); noise(0.04, 3400, 900, 0.1, i * 0.08, 'bandpass'); } [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.4, 'triangle', 0.12, 0.7 + i * 0.1)); } },
     sitar: { name: 'Sitar & Veena (Indian)',
-      move() { pluck(swar(-3, 261.63), 0.3, 0.1, 0, 1); },
+      move() { pluck(swar(-3, 261.63), 0.6, 0.28, 0, 1); },
       merge(v) { const i = lvl(v), f = swar(i); pluck(f, 1.4, 0.4, 0, 1); pluck(f * 2, 0.9, 0.12, 0.07, 1); pluck(swar(i + 1), 0.8, 0.1, 0.18, 1); },
       win() { [0, 1, 2, 3, 4, 5, 6].forEach((i, k) => pluck(swar(i), 0.9, 0.35, k * 0.11, 1)); pluck(swar(10), 1.6, 0.4, 0.85, 1); },
       over() { [4, 3, 2, 1, 0].forEach((i, k) => pluck(swar(i - 5), 1.1, 0.3, k * 0.22, 0)); },
       mile(k) { for (let i = 0; i < 6 + k; i++) pluck(swar(i + 2), 0.7, 0.3, i * 0.07, 1); pluck(swar(9 + k), 1.4, 0.35, (6 + k) * 0.07, 1); },
       record() { for (let i = 0; i < 10; i++) pluck(swar(i), 0.7, 0.3, i * 0.06, 1); [0, 2, 3, 5, 7].forEach(i => pluck(swar(i + 5), 2, 0.22, 0.7, 1)); } },
     bansuri: { name: 'Bansuri flute (Indian)',
-      move() { flute(swar(2), 0.12, 0.05, 0); },
+      move() { flute(swar(2), 0.28, 0.2, 0); },
       merge(v) { const i = lvl(v); flute(swar(i + 5), 0.55, 0.28, 0); flute(swar(i + 7), 0.45, 0.14, 0.12); },
       win() { [0, 2, 3, 4, 5, 7, 8, 10].forEach((i, k) => flute(swar(i + 3), 0.35, 0.26, k * 0.2)); flute(swar(13), 1.4, 0.28, 1.7); },
       over() { [5, 4, 3, 2, 0].forEach((i, k) => flute(swar(i + 2), 0.5, 0.22, k * 0.3)); },
       mile(k) { for (let i = 0; i < 4 + k; i++) flute(swar(i * 2 + 3), 0.3, 0.26, i * 0.16); flute(swar(10 + k), 1.0, 0.26, (4 + k) * 0.16); },
       record() { [0, 2, 3, 4, 5, 7, 8, 9, 10, 12].forEach((i, k) => flute(swar(i + 3), 0.28, 0.26, k * 0.12)); flute(swar(15), 1.8, 0.3, 1.25); } },
     temple: { name: 'Temple bells & ghatam (Indian)',
-      move() { tone(260, 0.07, 'sine', 0.18, 0, 190); noise(0.03, 2400, 900, 0.05, 0, 'bandpass'); },
+      move() { tone(260, 0.1, 'sine', 0.28, 0, 190); noise(0.04, 2400, 900, 0.1, 0, 'bandpass'); bell(swar(0, 392), 0.6, 0.1, 0.02); },
       merge(v) { const f = swar(lvl(v) + 5, 392) ; bell(f, 1.4, 0.2, 0); tone(210, 0.12, 'sine', 0.3, 0, 130); },
       win() { [0, 1, 2, 3, 4].forEach((i, k) => bell(swar(i + 5, 392), 1.6, 0.2, k * 0.16)); bell(swar(10, 392), 2.4, 0.22, 0.9); },
       over() { [3, 2, 1, 0].forEach((i, k) => bell(swar(i, 330), 1.6, 0.18, k * 0.3)); },
@@ -455,14 +465,14 @@
     sargamV: sargamPack('Sargam (Veena)', 'veena'),
     sargamB: sargamPack('Sargam (Flute)', 'bansuri'),
     sax: { name: 'Saxophone (jazz)',
-      move() { sax(blues(0), 0.1, 0.05, 0); },
+      move() { sax(blues(0), 0.2, 0.17, 0); },
       merge(v) { const i = Math.max(0, lvl(v)); sax(blues(i - 1), 0.07, 0.16, 0); sax(blues(i), 0.55, 0.3, 0.07); },
       win() { [0, 1, 2, 3, 4, 5, 7, 8, 10, 12].forEach((i, k) => sax(blues(i + 6), 0.17, 0.26, k * 0.15)); sax(blues(18), 1.6, 0.3, 1.6); },
       over() { sax(blues(12), 1.5, 0.3, 0, blues(0)); },
       mile(k) { [0, 2, 3, 4, 6, 8, 10].slice(0, 4 + k).forEach((i, n) => sax(blues(i + 6), 0.14, 0.26, n * 0.1)); sax(blues(14 + k), 0.9, 0.28, (4 + k) * 0.1); },
       record() { [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach((i, n) => sax(blues(i + 3), 0.11, 0.26, n * 0.08)); sax(blues(18), 2.0, 0.32, 1.0, blues(17)); sax(blues(12), 2.0, 0.2, 1.0); } },
     shoot: { name: 'Shooting (pistol)',
-      move() { noise(0.025, 6000, 2000, 0.05, 0, 'highpass'); },
+      move() { noise(0.04, 6000, 2000, 0.16, 0, 'highpass'); tone(200, 0.05, 'triangle', 0.14, 0, 130); },
       merge(v) { gunshot(0.4 + Math.min(lvl(v), 8) * 0.04, 0, lvl(v) >= 4); },
       win() { [0, 0.16, 0.32].forEach(d => gunshot(0.5, d, true)); tone(784, 0.4, 'triangle', 0.14, 0.55); tone(1047, 0.5, 'triangle', 0.14, 0.7); },
       over() { gunshot(0.5, 0, true); noise(0.5, 3000, 200, 0.12, 0.18, 'lowpass'); tone(160, 0.6, 'sawtooth', 0.08, 0.2, 60); },
@@ -472,12 +482,7 @@
   let packKey = ls.get('pack2048') in PACKS ? ls.get('pack2048') : 'classic';
   fillSelect($('sndpack'), PACKS, packKey);
   const sfx = {
-    move() {
-      // clear, audible slide sound for every sound pack (the pack's own move sound is very soft)
-      noise(0.11, 2600, 500, 0.2, 0, 'bandpass');
-      tone(210, 0.1, 'triangle', 0.16, 0, 140);
-      PACKS[packKey].move();
-    },
+    move() { PACKS[packKey].move(); },
     merge(v) { PACKS[packKey].merge(v); },
     win() { PACKS[packKey].win(); },
     over() { PACKS[packKey].over(); },
@@ -665,7 +670,7 @@
   $('boardBtn').onclick = boardModal;
   $('langBtn').onclick = langModal;
   $('sgBtn').onclick = sargamModal;
-  $('snd').onclick = () => { soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
+  $('snd').onclick = () => { if (soundOn && audioBlocked) { unlockAudio(); audioBlocked = false; setTimeout(() => sfx.move(), 80); return; } soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
   $('theme').onchange = e => { themeKey = e.target.value; ls.set('theme2048', themeKey); applyTheme(); render(); e.target.blur(); };
   $('tileset').onchange = e => { setKey = e.target.value; ls.set('tiles2048', setKey); ensureSet3D(); showTimes(); render(); e.target.blur(); };
 
@@ -675,15 +680,26 @@
     if (e.key in keys) { e.preventDefault(); act(keys[e.key]); }
   });
 
-  let sx, sy;
-  document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  let sx = null, sy = 0, fired = false;
+  const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1);
+  document.addEventListener('touchstart', e => {
+    const tg = e.target && e.target.tagName;
+    if (!$('modal').hidden || tg === 'SELECT' || tg === 'INPUT' || tg === 'BUTTON') { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; fired = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (sx == null) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (!fired && Math.max(Math.abs(dx), Math.abs(dy)) >= 28) { fired = true; swipeNow = true; act(dirOf(dx, dy)); swipeNow = false; }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
   document.addEventListener('touchend', e => {
     if (sx == null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (!fired && Math.max(Math.abs(dx), Math.abs(dy)) >= 24) { swipeNow = true; act(dirOf(dx, dy)); swipeNow = false; }
     sx = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
   }, { passive: true });
+  document.addEventListener('touchcancel', () => { sx = null; }, { passive: true });
 
   applyLang(); applyTheme(); showSnd(); showFx(); showWho(); ensureSet3D(); start();
   if (!cur || !lb[cur]) { if (cur && !lb[cur]) lb[cur] = { best: 0, set: '' }; if (!cur) nameModal(true); else { saveLb(); showWho(); } }

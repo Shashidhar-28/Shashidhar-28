@@ -190,3 +190,6 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lg{background:var(--box);font-size:18px;padding:14px 6px}
 .lg.on{background:var(--btn);outline:3px solid #ffd23a}
+
+html:not(.mo),html:not(.mo) body{touch-action:none}
+#modal,#modalBody{touch-action:pan-y}
