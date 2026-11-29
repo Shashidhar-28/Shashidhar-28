@@ -132,6 +132,7 @@
     shoes: { name: '👞 Festive Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
     lux: { name: '👑 Royal Luxury', labels: ['🎹','💎','✈️','🕯️','📿','🪑','🚢','💰','🏛️','🐎','👑'] },
     misc: { name: '🔮 Miscellaneous', labels: ['🫖','🍄','🧪','🪲','⏳','❤️','🧭','🏝️','🗝️','⌚','🔮'] },
+    dress: { name: '👗 Indian Dresses', labels: ['🥻','🥻','🥻','👘','👗','🤵','👗','🥻','👗','🥻','👑'] },
     space: { name: '🚀 Space', labels: ['⭐','🌙','🪐','☄️','🌍','🌞','🛰️','🚀','👽','🌌','🏆'] }
   };
 
@@ -172,6 +173,11 @@
     TILESETS.misc.photos = true;
     TILESETS.misc.labels = window.MISC_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
   }
+  function initDress() {
+    if (TILESETS.dress.photos || !window.DRESS_PHOTOS) return;
+    TILESETS.dress.photos = true;
+    TILESETS.dress.labels = window.DRESS_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+  }
   function initOrig() {
     if (TILESETS.specsorig.labels || !window.EYE_PHOTOS_ORIG) return;
     TILESETS.specsorig.labels = window.EYE_PHOTOS_ORIG.map(u => `<img class="photo orig" src="${u}" alt="">`);
@@ -183,6 +189,7 @@
     if (setKey === 'shoes') { initShoes(); return; }
     if (setKey === 'lux') { initLux(); return; }
     if (setKey === 'misc') { initMisc(); return; }
+    if (setKey === 'dress') { initDress(); return; }
     if (setKey === 'animals') { initAnimals(); return; }
     if (setKey === 'fruits') { initFruits(); return; }
     if (done3d[setKey] || !window.renderSet3D || !window.SET3D || !window.SET3D[setKey]) return;
@@ -335,7 +342,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', dress: 'Bridal lehenga', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
