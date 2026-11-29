@@ -52,6 +52,13 @@
 
   // ---------- Colour themes ----------
   // tiles: 11 colours for 2..2048, big: colour for >2048. dark/light = text colour on tiles
+  // interpolate hex colour stops into exactly 11 colours
+  function ramp(stops) {
+    if (stops.length === 11) return stops;
+    const h2r = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    return Array.from({ length: 11 }, (_, i) => { const t = i / 10 * (stops.length - 1), k = Math.min(Math.floor(t), stops.length - 2), f = t - k, A = h2r(stops[k]), B = h2r(stops[k + 1]);
+      return '#' + A.map((v, j) => Math.round(v + (B[j] - v) * f).toString(16).padStart(2, '0')).join(''); });
+  }
   const THEMES = {
     classic: { name: 'Classic', bg: '#faf8ef', fg: '#776e65', board: '#bbada0', cell: 'rgba(238,228,218,.35)', btn: '#8f7a66',
       tiles: ['#eee4da','#ede0c8','#f2b179','#f59563','#f67c5f','#f65e3b','#edcf72','#edcc61','#edc850','#edc53f','#edc22e'], big: '#3c3a32', darkTxt: '#776e65', lightTxt: '#f9f6f2' },
@@ -63,6 +70,14 @@
       tiles: ['#ffe0ee','#ffc8e0','#ffaed1','#ff93c2','#ff77b3','#f95ca4','#e94595','#cf3386','#b32577','#971a68','#7c1259'], big: '#4a0a38', darkTxt: '#8a3a5c', lightTxt: '#ffffff' },
     sunset: { name: 'Sunset', bg: '#fff4e5', fg: '#7a3e1d', board: '#e0a67a', cell: 'rgba(255,255,255,.35)', btn: '#c2542d',
       tiles: ['#ffe8c2','#ffd699','#ffc070','#ffa94d','#ff8f3a','#f57328','#e55a1f','#cf4418','#b53213','#99230f','#7d170b'], big: '#430a05', darkTxt: '#7a3e1d', lightTxt: '#ffffff' },
+    royal: { name: 'Royal (purple & gold)', bg: '#f6f0fa', fg: '#4a2a6a', board: '#8e6bb0', cell: 'rgba(255,255,255,.28)', btn: '#6a3d99',
+      tiles: ramp(['#efe4fa','#d9c2f2','#c19ae8','#a874dc','#8f50cc','#7a38b8','#6a2da4','#5a2490','#4a1c7a','#3a1464','#2b0d4e']), big: '#1a0732', darkTxt: '#4a2a6a', lightTxt: '#ffe9a8' },
+    rosegold: { name: 'Rose gold', bg: '#fdf3f0', fg: '#7a4a40', board: '#d9a99d', cell: 'rgba(255,255,255,.4)', btn: '#b5675a',
+      tiles: ramp(['#fde8e2','#fbd5cb','#f6bfb1','#efa797','#e68f7d','#d97a68','#c96856','#b55747','#9e483a','#85392d','#6d2d22']), big: '#3f150e', darkTxt: '#7a4a40', lightTxt: '#fff6ee' },
+    emerald: { name: 'Emerald night (dark)', bg: '#0e1a16', fg: '#cfeadf', board: '#1f3a31', cell: 'rgba(255,255,255,.07)', btn: '#1f8a64',
+      tiles: ramp(['#27493e','#2f5c4d','#2f7a60','#2b9a74','#25b887','#4ad1a0','#8fe0bc','#d7c06a','#f0cf5a','#ffd84a','#fff0a0']), big: '#ffffff', darkTxt: '#e6fff5', lightTxt: '#06120d' },
+    peacock: { name: 'Peacock', bg: '#eef9fa', fg: '#0f4a56', board: '#6fb7c2', cell: 'rgba(255,255,255,.35)', btn: '#0f7f8f',
+      tiles: ramp(['#d9f3f5','#b5e7ec','#8bd8e0','#5ec6d2','#2fb0c0','#1a97ab','#17808f','#1a6a8f','#2a559a','#3a459a','#4a3590']), big: '#1b1a4a', darkTxt: '#0f4a56', lightTxt: '#ffffff' },
     midnight: { name: 'Midnight (dark)', bg: '#14161f', fg: '#c9cde0', board: '#2a2e42', cell: 'rgba(255,255,255,.06)', btn: '#4a52a0',
       tiles: ['#3a3f5c','#454b72','#5a4fa0','#6e4fc2','#8a4fd6','#a64fe0','#c24fd0','#d94fb0','#e84f8a','#f2536a','#ff6a4f'], big: '#ffd24f', darkTxt: '#14161f', lightTxt: '#f5f6ff' }
   };
