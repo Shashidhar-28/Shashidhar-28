@@ -114,7 +114,7 @@
     tiffin: { name: '🍛 Indian Food', labels: ['🥥','🧆','🥟','🫓','🍚','🥘','🍲','🍮','🍵','☕','🍛'] },
     stones: { name: '💎 Jewellery', labels: ['🪨','🟡','⚪','🔹','🟢','🟣','🔵','❤️','🔷','💎','💍'] },
     specsorig: { name: '👓 Eyewear', labels: null },
-    shoes: { name: '👡 Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
+    shoes: { name: '👞 Festive Footwear', labels: ['🩴','🩴','👡','🥿','👞','👟','👠','🥾','🩴','🩴','👡'] },
     space: { name: '🚀 Space', labels: ['⭐','🌙','🪐','☄️','🌍','🌞','🛰️','🚀','👽','🌌','🏆'] }
   };
 
@@ -306,7 +306,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Kolhapuri pair', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
