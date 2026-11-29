@@ -260,6 +260,48 @@
       s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0); s.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
+  // ---- Indian instrument synthesis (raga Bhupali: Sa Re Ga Pa Dha) ----
+  const RAGA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
+  const swar = (i, base) => (base || 261.63) * RAGA[((i % 5) + 5) % 5] * Math.pow(2, Math.floor(i / 5));
+  const pluckCache = {};
+  function pluck(freq, dur, vol, delay, bright) {
+    if (!soundOn) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const key = Math.round(freq) + '_' + dur + '_' + (bright || 0);
+      let buf = pluckCache[key];
+      if (!buf) {
+        const sr = ac.sampleRate, n = Math.floor(sr * dur), N = Math.max(2, Math.round(sr / freq)), out = new Float32Array(n), line = new Float32Array(N);
+        for (let i = 0; i < N; i++) line[i] = Math.random() * 2 - 1;
+        const decay = 0.9965 - (bright ? 0.0008 : 0); let p = 0;
+        for (let i = 0; i < n; i++) { const a = line[p], b = line[(p + 1) % N]; line[p] = (a + b) * 0.5 * decay; out[i] = a * (1 - i / n * 0.2); p = (p + 1) % N; }
+        buf = ac.createBuffer(1, n, sr); buf.copyToChannel(out, 0); pluckCache[key] = buf;
+      }
+      const t0 = ac.currentTime + (delay || 0), s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+      s.buffer = buf; f.type = 'lowpass'; f.frequency.value = bright ? 6500 : 3800;
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0); s.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function flute(freq, dur, vol, delay) {
+    if (!soundOn) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), o2 = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+      o.type = 'sine'; o2.type = 'sine'; o.frequency.value = freq; o2.frequency.value = freq * 2;
+      l.frequency.value = 5.2; lg.gain.value = freq * 0.012; l.connect(lg); lg.connect(o.frequency);
+      const g2 = ac.createGain(); g2.gain.value = 0.18; o2.connect(g2);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.07); g.gain.setValueAtTime(vol, t0 + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g2.connect(g); g.connect(ac.destination);
+      [o, o2, l].forEach(x => { x.start(t0); x.stop(t0 + dur + 0.05); });
+      noise(Math.min(dur, 0.25), 5000, 2500, vol * 0.1, delay, 'bandpass');
+    } catch (e) {}
+  }
+  function bell(freq, dur, vol, delay) {
+    [[1, 1], [2.76, 0.45], [5.4, 0.2], [8.93, 0.1]].forEach(p => tone(freq * p[0], dur * (p[1] > 0.3 ? 1 : 0.5), 'sine', vol * p[1], delay));
+  }
   const lvl = v => Math.max(0, Math.log2(v) - 2);
   function gunshot(vol, delay, big) {
     noise(0.03, 9000, 3000, vol * 0.7, delay, 'highpass');            // sharp crack
@@ -302,6 +344,27 @@
       over() { [0, 0.2, 0.4].forEach((d, i) => tone(150 - i * 25, 0.4, 'sine', 0.4, d, 55)); noise(0.5, 900, 120, 0.12, 0.4, 'lowpass'); },
       mile(k) { for (let i = 0; i < 4 + k; i++) { tone(150 + (i % 2) * 40, 0.12, 'sine', 0.35, i * 0.09, 80); noise(0.04, 3200, 900, 0.1, i * 0.09, 'bandpass'); } tone(1047, 0.4, 'triangle', 0.1, (4 + k) * 0.09); },
       record() { for (let i = 0; i < 8; i++) { tone(140 + (i % 3) * 30, 0.12, 'sine', 0.38, i * 0.08, 75); noise(0.04, 3400, 900, 0.1, i * 0.08, 'bandpass'); } [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.4, 'triangle', 0.12, 0.7 + i * 0.1)); } },
+    sitar: { name: 'Sitar & Veena (Indian)',
+      move() { pluck(swar(-3, 261.63), 0.3, 0.1, 0, 1); },
+      merge(v) { const i = lvl(v), f = swar(i); pluck(f, 1.4, 0.4, 0, 1); pluck(f * 2, 0.9, 0.12, 0.07, 1); pluck(swar(i + 1), 0.8, 0.1, 0.18, 1); },
+      win() { [0, 1, 2, 3, 4, 5, 6].forEach((i, k) => pluck(swar(i), 0.9, 0.35, k * 0.11, 1)); pluck(swar(10), 1.6, 0.4, 0.85, 1); },
+      over() { [4, 3, 2, 1, 0].forEach((i, k) => pluck(swar(i - 5), 1.1, 0.3, k * 0.22, 0)); },
+      mile(k) { for (let i = 0; i < 6 + k; i++) pluck(swar(i + 2), 0.7, 0.3, i * 0.07, 1); pluck(swar(9 + k), 1.4, 0.35, (6 + k) * 0.07, 1); },
+      record() { for (let i = 0; i < 10; i++) pluck(swar(i), 0.7, 0.3, i * 0.06, 1); [0, 2, 3, 5, 7].forEach(i => pluck(swar(i + 5), 2, 0.22, 0.7, 1)); } },
+    bansuri: { name: 'Bansuri flute (Indian)',
+      move() { flute(swar(2), 0.12, 0.05, 0); },
+      merge(v) { const i = lvl(v); flute(swar(i + 5), 0.55, 0.28, 0); flute(swar(i + 7), 0.45, 0.14, 0.12); },
+      win() { [0, 2, 3, 4, 5, 7, 8, 10].forEach((i, k) => flute(swar(i + 3), 0.35, 0.26, k * 0.2)); flute(swar(13), 1.4, 0.28, 1.7); },
+      over() { [5, 4, 3, 2, 0].forEach((i, k) => flute(swar(i + 2), 0.5, 0.22, k * 0.3)); },
+      mile(k) { for (let i = 0; i < 4 + k; i++) flute(swar(i * 2 + 3), 0.3, 0.26, i * 0.16); flute(swar(10 + k), 1.0, 0.26, (4 + k) * 0.16); },
+      record() { [0, 2, 3, 4, 5, 7, 8, 9, 10, 12].forEach((i, k) => flute(swar(i + 3), 0.28, 0.26, k * 0.12)); flute(swar(15), 1.8, 0.3, 1.25); } },
+    temple: { name: 'Temple bells & ghatam (Indian)',
+      move() { tone(260, 0.07, 'sine', 0.18, 0, 190); noise(0.03, 2400, 900, 0.05, 0, 'bandpass'); },
+      merge(v) { const f = swar(lvl(v) + 5, 392) ; bell(f, 1.4, 0.2, 0); tone(210, 0.12, 'sine', 0.3, 0, 130); },
+      win() { [0, 1, 2, 3, 4].forEach((i, k) => bell(swar(i + 5, 392), 1.6, 0.2, k * 0.16)); bell(swar(10, 392), 2.4, 0.22, 0.9); },
+      over() { [3, 2, 1, 0].forEach((i, k) => bell(swar(i, 330), 1.6, 0.18, k * 0.3)); },
+      mile(k) { for (let i = 0; i < 4 + k; i++) { bell(swar(i + 4, 392), 1.0, 0.17, i * 0.1); tone(210, 0.1, 'sine', 0.25, i * 0.1, 130); } },
+      record() { for (let i = 0; i < 8; i++) bell(swar(i + 3, 392), 1.1, 0.16, i * 0.09); bell(swar(13, 392), 2.6, 0.22, 0.8); bell(swar(10, 392), 2.6, 0.18, 0.8); } },
     shoot: { name: 'Shooting (pistol)',
       move() { noise(0.025, 6000, 2000, 0.05, 0, 'highpass'); },
       merge(v) { gunshot(0.4 + Math.min(lvl(v), 8) * 0.04, 0, lvl(v) >= 4); },
