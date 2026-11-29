@@ -87,6 +87,37 @@
     $('lbX').onclick = closeModal; $('lbSw').onclick = () => nameModal(false);
   }
 
+  // ---------- Wins (trophy room, saved on this phone) ----------
+  let wins; try { wins = JSON.parse(ls.get('wins2048') || '[]') || []; } catch (e) { wins = []; }
+  function recordWin() {
+    wins.push({ p: cur, s: setKey, th: themeKey, d: Date.now(), t: Math.max(1, Math.round(elapsed)), sc: score });
+    if (wins.length > 500) wins = wins.slice(-500);
+    ls.set('wins2048', JSON.stringify(wins));
+    return wins.filter(w => w.p === cur).length;
+  }
+  const dateStr = d => { try { return new Date(d).toLocaleDateString(lang === 'kn' ? 'kn-IN' : lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return new Date(d).toDateString(); } };
+  function winTile(s, th) {
+    const keep = setKey; setKey = s; ensureSet3D();
+    const T = TILESETS[s], th2 = THEMES[th] || THEMES.classic;
+    let inner = T.labels ? T.labels[10] : '2048';
+    setKey = keep;
+    return `<div class="wtile${inner.startsWith('<') || inner.length < 4 && inner.charCodeAt(0) > 255 ? '' : ' wt'}" style="background:${th2.tiles[10]};color:${th2.lightTxt}">${inner}</div>`;
+  }
+  function winsModal() {
+    const mine = wins.filter(w => w.p === cur);
+    let body;
+    if (!mine.length) body = `<p class="mp">${t('noWins')}</p>`;
+    else {
+      const by = {};
+      mine.forEach(w => { const o = by[w.s] || (by[w.s] = { n: 0, best: 1e9, last: w }); o.n++; o.best = Math.min(o.best, w.t); if (w.d >= o.last.d) o.last = w; });
+      const sets = Object.keys(by).sort((a, b) => by[b].n - by[a].n).map(s => `<div class="wrow">${winTile(s, by[s].last.th)}<div class="wi"><b>${esc(TILESETS[s] ? TILESETS[s].name : s)}</b>⏱ ${t('bestT')} ${fmt(by[s].best)} · ${t('lastW')} ${dateStr(by[s].last.d)}</div><span class="wc">${by[s].n}${t('times')}</span></div>`).join('');
+      const rec = mine.slice(-15).reverse().map(w => `<div class="wrow">${winTile(w.s, w.th)}<div class="wi"><b>${dateStr(w.d)}</b>${esc(TILESETS[w.s] ? TILESETS[w.s].name : w.s)} · ${esc(THEMES[w.th] ? THEMES[w.th].name : '')}<br>⏱ ${fmt(w.t)} · ${w.sc}</div></div>`).join('');
+      body = `<div class="wsum"><b>${mine.length}</b> ${t('winsTotal')}</div><div class="wlist">${sets}</div><p class="wh">${t('recent')}</p><div class="wlist">${rec}</div>`;
+    }
+    openModal(`<h3>🏅 ${t('wins')} — ${esc(cur)}</h3>${body}<button id="wnX" class="ghost">${t('close')}</button>`);
+    $('wnX').onclick = closeModal;
+  }
+
   // ---------- Colour themes ----------
   // tiles: 11 colours for 2..2048, big: colour for >2048. dark/light = text colour on tiles
   // interpolate hex colour stops into exactly 11 colours
@@ -679,6 +710,7 @@
       won = true; tickStop(); sfx.win();
       const bt = bestTimes(), old = bt[setKey]; let msg = t('win') + '  ⏱ ' + fmt(elapsed);
       if (old === undefined || Math.max(1, Math.round(elapsed)) < old) { bt[setKey] = Math.max(1, Math.round(elapsed)); ls.set('times2048', JSON.stringify(bt)); msg += old !== undefined ? '  🏅 ' + t('newBestTime') : '  🏅 ' + t('bestTimeSaved'); }
+      const wn = recordWin(); toast('🏅 ' + t('winSaved') + ' #' + wn);
       showTimes(); showOverlay(msg, true);
     } else if (!G2048.canMove(grid)) { tickStop(); sfx.over(); showOverlay(t('over') + '  ⏱ ' + fmt(elapsed), false); }
   }
@@ -720,6 +752,7 @@
   $('whoBtn').onclick = () => nameModal(false);
   $('boardBtn').onclick = boardModal;
   $('langBtn').onclick = langModal;
+  $('winsBtn').onclick = winsModal;
   $('sgBtn').onclick = sargamModal;
   $('snd').onclick = () => { if (soundOn && audioBlocked) { unlockAudio(); audioBlocked = false; setTimeout(() => sfx.move(), 80); return; } soundOn = !soundOn; ls.set('sound2048', soundOn ? 'on' : 'off'); showSnd(); sfx.move(); };
   $('theme').onchange = e => { themeKey = e.target.value; ls.set('theme2048', themeKey); applyTheme(); render(); e.target.blur(); };

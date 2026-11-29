@@ -186,10 +186,24 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 .sgk b{font-size:28px}.sgk small{font-size:12px;font-weight:700;opacity:.7}
 .sgk.on,.sgk:active{background:linear-gradient(#ffe27a,#ffb300);transform:translateY(3px);box-shadow:0 1px 0 #b89a62}
 
-.who #langBtn{flex:0 0 52px;font-size:18px;padding:8px 0}
+.who #langBtn,.who #winsBtn{flex:0 0 52px;font-size:18px;padding:8px 0}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lg{background:var(--box);font-size:18px;padding:14px 6px}
 .lg.on{background:var(--btn);outline:3px solid #ffd23a}
 
 html:not(.mo),html:not(.mo) body{touch-action:none}
 #modal,#modalBody{touch-action:pan-y}
+
+/* wins / trophy room */
+.wsum{display:flex;align-items:baseline;gap:8px;font-size:17px}
+.wsum b{font-size:34px;line-height:1}
+.wrow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.05);padding:8px 10px;border-radius:12px}
+.wrow .wi{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.wrow .wi b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wc{font-weight:800;font-size:18px}
+.wtile{flex:0 0 46px;width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:26px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.wtile img{width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
+.wtile .photo,.wtile .photo.orig{width:100%;height:100%}
+.wlist{display:flex;flex-direction:column;gap:6px}
+.wh{margin:4px 0 0;font-size:15px;opacity:.8;font-weight:700}
+.wtile.wt{font-size:15px;font-weight:800}
