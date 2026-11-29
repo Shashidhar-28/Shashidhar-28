@@ -135,3 +135,31 @@ mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;pointer-events:non
 .lbl .rk{width:28px;text-align:center;font-weight:800}
 .lbl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .lbl .empty{justify-content:center;opacity:.7}
+
+/* ---- live (animated) emoji tiles ---- */
+.tile.liveTile{font-size:calc(var(--size)/6.4);overflow:hidden}
+.tile.liveTile .lv{display:inline-block;transform-origin:50% 60%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));will-change:transform}
+.lv.a0{animation:lvBob 2.4s ease-in-out infinite}
+.lv.a1{animation:lvLaugh .9s ease-in-out infinite}
+.lv.a2{animation:lvBeat 1.1s ease-in-out infinite}
+.lv.a3{animation:lvParty 1.2s ease-in-out infinite}
+.lv.a4{animation:lvCool 2.6s ease-in-out infinite}
+.lv.a5{animation:lvSpin 3s ease-in-out infinite}
+.lv.a6{animation:lvFloat 2.8s ease-in-out infinite}
+.lv.a7{animation:lvRobot 1.6s steps(2,end) infinite}
+.lv.a8{animation:lvFire .7s ease-in-out infinite}
+.lv.a9{animation:lvHorn 2.2s ease-in-out infinite}
+.lv.a10{animation:lvCrown 2s ease-in-out infinite}
+@keyframes lvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8%)}}
+@keyframes lvLaugh{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.08)}}
+@keyframes lvBeat{0%,100%{transform:scale(1)}20%{transform:scale(1.18)}40%{transform:scale(.97)}60%{transform:scale(1.14)}}
+@keyframes lvParty{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12%) rotate(-10deg)}60%{transform:translateY(0) rotate(8deg)}}
+@keyframes lvCool{0%,45%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-5deg)}60%{transform:scale(1)}}
+@keyframes lvSpin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(14deg) scale(1.15)}}
+@keyframes lvFloat{0%,100%{transform:translateY(4%);opacity:.9}50%{transform:translateY(-10%);opacity:1}}
+@keyframes lvRobot{0%{transform:translateX(-4%) rotate(-3deg)}100%{transform:translateX(4%) rotate(3deg)}}
+@keyframes lvFire{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.12) rotate(2deg)}}
+@keyframes lvHorn{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-6%)}}
+@keyframes lvCrown{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6%) scale(1.12)}}
+.nofx .lv,.nofx .lv[class]{animation:none}
+@media (prefers-reduced-motion:reduce){.lv{animation:none!important}}

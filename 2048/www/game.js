@@ -132,6 +132,7 @@
     lux: { name: '👑 Royal Luxury', labels: ['🎹','💎','✈️','🕯️','📿','🪑','🚢','💰','🏛️','🐎','👑'] },
     misc: { name: '🔮 Miscellaneous', labels: ['🫖','🍄','🧪','🪲','⏳','❤️','🧭','🏝️','🗝️','⌚','🔮'] },
     specsorig: { name: '👓 Eyewear', labels: null },
+    fun: { name: '😀 Emoji Fun (live)', live: true, labels: ['🙂','😂','😍','🥳','😎','🤩','👻','🤖','🔥','🦄','👑'] },
     dance: { name: '💃 Classical & Folk Dances', labels: ['💃','💃','👘','👗','👗','🕺','💃','🎭','🥻','👗','🎭'] },
   };
 
@@ -341,7 +342,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', dress: 'Bridal lehenga', dance: 'Kathakali', specs: 'Gold aviator', specsorig: 'Cream & pink', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', shoes: 'Black velvet', lux: 'Royal crown', misc: 'Galaxy orb', dress: 'Bridal lehenga', dance: 'Kathakali', fun: 'King crown', specs: 'Gold aviator', specsorig: 'Cream & pink', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
@@ -384,7 +385,7 @@
       if (label(v).includes('class="gem"')) {
         el.classList.add('gemTile'); el.innerHTML = label(v);
         for (let i = 0; i < 4; i++) { const s = document.createElement('i'); s.className = 'twk'; s.style.left = (12 + Math.random() * 70) + '%'; s.style.top = (10 + Math.random() * 72) + '%'; s.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's'; s.style.setProperty('--sz', (9 + Math.random() * 10).toFixed(0) + 'px'); el.appendChild(s); }
-      } else if (label(v).startsWith('<')) { el.innerHTML = label(v); } else el.textContent = label(v);
+      } else if (label(v).startsWith('<')) { el.innerHTML = label(v); } else if (TILESETS[setKey].live) { el.classList.add('liveTile'); el.innerHTML = '<span class="lv a' + k + '">' + label(v) + '</span>'; } else el.textContent = label(v);
       place(el, r, c);
       board.appendChild(el);
     }));
