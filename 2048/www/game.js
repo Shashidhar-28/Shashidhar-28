@@ -69,7 +69,7 @@
     animals: { name: '🐶 Animals', labels: ['🐜','🐭','🐱','🐶','🐰','🦊','🐯','🐼','🦁','🐘','🐉'] },
     veg: { name: '🥕 Vegetables', labels: ['🌶️','🫛','🥒','🥕','🍅','🧅','🍆','🥒','🥦','🥬','🎃'] },
     tiffin: { name: '🍛 Indian Food', labels: ['🥥','🧆','🥟','🫓','🍚','🥘','🍲','🍮','🍵','☕','🍛'] },
-    stones: { name: '💎 Stones & Gems', labels: ['🪨','🟡','⚪','🔹','🟢','🟣','🔵','❤️','🔷','💎','💍'] },
+    stones: { name: '💎 Jewellery', labels: ['🪨','🟡','⚪','🔹','🟢','🟣','🔵','❤️','🔷','💎','💍'] },
     specsorig: { name: '👓 Eyewear', labels: null },
     space: { name: '🚀 Space', labels: ['⭐','🌙','🪐','☄️','🌍','🌞','🛰️','🚀','👽','🌌','🏆'] }
   };
@@ -91,6 +91,11 @@
     TILESETS.fruits.photos = true;
     TILESETS.fruits.labels = window.FRUIT_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
   }
+  function initGems() {
+    if (TILESETS.stones.photos || !window.GEM_PHOTOS) return;
+    TILESETS.stones.photos = true;
+    TILESETS.stones.labels = window.GEM_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+  }
   function initOrig() {
     if (TILESETS.specsorig.labels || !window.EYE_PHOTOS_ORIG) return;
     TILESETS.specsorig.labels = window.EYE_PHOTOS_ORIG.map(u => `<img class="photo orig" src="${u}" alt="">`);
@@ -98,6 +103,7 @@
   function ensureSet3D() {
     if (setKey === 'specsorig') { initOrig(); return; }
     if (setKey === 'tiffin') { initFood(); return; }
+    if (setKey === 'stones') { initGems(); return; }
     if (setKey === 'animals') { initAnimals(); return; }
     if (setKey === 'fruits') { initFruits(); return; }
     if (done3d[setKey] || !window.renderSet3D || !window.SET3D || !window.SET3D[setKey]) return;
@@ -250,7 +256,7 @@
     return String(v);
   }
 
-  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Diamond ring', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
+  const GOAL_NAMES = { numbers: '2048', fruits: 'Watermelon', animals: 'Lion & cub', veg: 'Pumpkin', tiffin: 'Gulab jamun', stones: 'Ruby pendant', specs: 'Gold aviator', specsorig: 'Gold aviator', space: 'Trophy' };
   function renderGoal() {
     const t = THEMES[themeKey], el = $('goal'), isEmoji = !!TILESETS[setKey].labels;
     el.className = 'tile' + (isEmoji ? ' emoji' : '');
@@ -259,6 +265,7 @@
     if (lb.includes('class="photo')) el.classList.add('photoTile');
     if (lb.includes('class="food"')) el.classList.add('foodTile');
     if (lb.includes('class="cut"')) el.classList.add('cutTile');
+    if (lb.includes('class="gem"')) el.classList.add('gemTile');
     if (lb.includes('photo orig')) el.classList.add('photoOrig');
     if (lb.startsWith('<')) el.innerHTML = lb; else el.textContent = lb;
     $('gname').textContent = GOAL_NAMES[setKey] || '2048';
@@ -289,7 +296,10 @@
       if (label(v).includes('class="food"')) el.classList.add('foodTile');
       if (label(v).includes('class="cut"')) el.classList.add('cutTile');
       if (label(v).includes('photo orig')) el.classList.add('photoOrig');
-      if (label(v).startsWith('<')) { el.innerHTML = label(v); } else el.textContent = label(v);
+      if (label(v).includes('class="gem"')) {
+        el.classList.add('gemTile'); el.innerHTML = label(v);
+        for (let i = 0; i < 4; i++) { const s = document.createElement('i'); s.className = 'twk'; s.style.left = (12 + Math.random() * 70) + '%'; s.style.top = (10 + Math.random() * 72) + '%'; s.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's'; s.style.setProperty('--sz', (9 + Math.random() * 10).toFixed(0) + 'px'); el.appendChild(s); }
+      } else if (label(v).startsWith('<')) { el.innerHTML = label(v); } else el.textContent = label(v);
       place(el, r, c);
       board.appendChild(el);
     }));
