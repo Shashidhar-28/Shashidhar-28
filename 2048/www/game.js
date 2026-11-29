@@ -482,6 +482,36 @@
     tone(430 * p * 2.0, 0.14, 'sine', v * 0.2, d, 405 * p * 2.0);
     noise(0.015, 3500, 1800, v * 0.12, d, 'bandpass');
   }
+  // ---- real tabla bols: dayan (treble, tuned, harmonic) + bayan (bass, pitch-bending) ----
+  function tablaTin(d, p, v) {          // dayan rim ring: bright, sustained "tin"
+    const f = 400 * (p || 1), V = v || 0.3;
+    noise(0.012, 5000, 2500, V * 0.22, d, 'bandpass');
+    tone(f, 0.55, 'sine', V, d); tone(f * 2, 0.3, 'sine', V * 0.35, d); tone(f * 3, 0.18, 'sine', V * 0.15, d);
+  }
+  function tablaNa(d, p, v) {           // dayan rim, short "na/ta"
+    const f = 400 * (p || 1), V = v || 0.3;
+    noise(0.01, 5200, 2600, V * 0.25, d, 'bandpass');
+    tone(f, 0.16, 'sine', V, d); tone(f * 2, 0.08, 'sine', V * 0.3, d); tone(f * 3, 0.05, 'sine', V * 0.12, d);
+  }
+  function tablaTun(d, p, v) {          // dayan centre (syahi): deep ringing "tun"
+    const f = 270 * (p || 1), V = v || 0.3;
+    tone(f, 0.8, 'sine', V, d, f * 0.99); tone(f * 2, 0.5, 'sine', V * 0.4, d); tone(f * 3, 0.35, 'sine', V * 0.2, d); tone(f * 4, 0.2, 'sine', V * 0.1, d);
+  }
+  function tablaGe(d, p, v) {           // bayan open: the typical rising "ghe" wobble
+    const f = 82 * (p || 1), V = v || 0.4;
+    tone(f * 1.25, 0.55, 'sine', V, d, f * 1.9); tone(f * 2.5, 0.2, 'sine', V * 0.15, d, f * 3.4);
+    noise(0.03, 900, 300, V * 0.12, d, 'lowpass');
+  }
+  function tablaKe(d, p, v) {           // bayan closed/muted: short dry "ke"
+    const f = 130 * (p || 1), V = v || 0.4;
+    tone(f, 0.07, 'sine', V, d, f * 0.85); noise(0.02, 1400, 500, V * 0.1, d, 'lowpass');
+  }
+  function tablaDha(d, p, v) { tablaGe(d, 1, (v || 0.35) * 1.05); tablaTun(d, p, (v || 0.35) * 0.6); tablaNa(d, p * 1.05, (v || 0.35) * 0.5); }
+  function tablaBol(b, d, p, v) {
+    if (b === 'dha') tablaDha(d, p, v); else if (b === 'dhin') { tablaGe(d, 1, v); tablaTin(d, p, v * 0.8); }
+    else if (b === 'tin') tablaTin(d, p, v); else if (b === 'ta') tablaNa(d, p, v); else if (b === 'ge') tablaGe(d, 1, v * 0.9);
+    else if (b === 'na') tablaNa(d, p, v * 0.9); else tablaKe(d, 1, v);
+  }
   const PACKS = {
     classic: { name: 'Classic', fx: 'soft',
       move() { tone(220, 0.09, 'triangle', 0.22, 0, 150); noise(0.05, 2200, 700, 0.08, 0, 'bandpass'); },
@@ -511,16 +541,17 @@
       over() { [440, 392, 349, 294, 220].forEach((f, i) => tone(f, 0.17, 'square', 0.08, i * 0.13, f * 0.85)); },
       mile(k) { for (let i = 0; i < 5 + k; i++) tone(440 * Math.pow(1.122, i * 2), 0.07, 'square', 0.09, i * 0.06); tone(1760, 0.3, 'square', 0.08, (5 + k) * 0.06); },
       record() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.09, i * 0.08)); [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'square', 0.07, 0.75)); } },
-    drum: { name: 'Drums & tabla (deep bass)',
-      move() { bayan(0, 0.55, 0.5); },
-      merge(v) { const i = Math.max(0, lvl(v)); bayan(0, 0.8 + i * 0.03, 0.55); dayan(0, 1 + i * 0.06, 0.2); if (i >= 3) kick(0.12, 0.7); if (i >= 5) dayan(0.2, 1.4 + i * 0.04, 0.16); },
-      win() { const P = [[0, 'k'], [0.3, 'd'], [0.6, 'b'], [0.9, 'd'], [1.2, 'k'], [1.5, 'd'], [1.65, 'd'], [1.8, 'b'], [2.1, 'd'], [2.25, 'd'], [2.4, 'b']];
-        P.forEach(p => { if (p[1] === 'k') kick(p[0], 0.9); else if (p[1] === 'b') bayan(p[0], 1, 0.55); else dayan(p[0], 1.1, 0.24); });
-        kick(2.75, 1); dayan(2.75, 0.95, 0.26); },
-      over() { [0, 0.4, 0.85].forEach((d, i) => kick(d, 1 - i * 0.15, 1 - i * 0.15)); },
-      mile(k) { const n = 3 + k; for (let i = 0; i < n; i++) { if (i % 2 === 0) bayan(i * 0.14, 1, 0.5); else dayan(i * 0.14, 1.1 + i * 0.05, 0.22); } kick(n * 0.14 + 0.05, 0.9); },
-      record() { for (let r = 0; r < 3; r++) { const o = r * 0.7; kick(o, 0.85); dayan(o + 0.2, 1.2, 0.22); dayan(o + 0.38, 1.4, 0.22); bayan(o + 0.55, 1, 0.5); }
-        kick(2.2, 1); dayan(2.2, 0.95, 0.26); } },
+    drum: { name: 'Tabla (Indian)',
+      move() { tablaKe(0, 1, 0.5); },
+      merge(v) { const i = Math.max(0, lvl(v)), p = 1 + i * 0.05;
+        if (i < 2) tablaTin(0, p, 0.3); else if (i < 5) tablaDha(0, p, 0.34); else { tablaDha(0, p, 0.38); tablaNa(0.11, p * 1.1, 0.22); tablaTin(0.2, p * 1.2, 0.26); } },
+      win() { // teental theka: Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha
+        const B = ['dha', 'dhin', 'dhin', 'dha', 'dha', 'dhin', 'dhin', 'dha', 'dha', 'tin', 'tin', 'ta', 'ta', 'dhin', 'dhin', 'dha'];
+        B.forEach((b, i) => tablaBol(b, i * 0.2, 1, 0.32)); tablaDha(3.35, 1, 0.42); tablaTin(3.35, 1.1, 0.3); },
+      over() { [1, 0.88, 0.76].forEach((p, i) => { tablaGe(i * 0.42, p, 0.45); tablaTun(i * 0.42, p * 0.9, 0.2); }); },
+      mile(k) { const n = 4 + k * 2; for (let i = 0; i < n; i++) (i % 2 ? tablaKe : tablaNa)(i * 0.075, 1 + i * 0.02, 0.3); tablaDha(n * 0.075 + 0.05, 1.1, 0.4); },
+      record() { for (let r = 0; r < 3; r++) { const o = r * 0.75; ['dha', 'ge', 'na', 'ge', 'na', 'ta'].forEach((b, i) => tablaBol(b, o + i * 0.095, 1 + r * 0.06, 0.3)); }
+        tablaDha(2.4, 1.15, 0.45); tablaTin(2.4, 1.25, 0.3); tablaTin(2.65, 1.25, 0.25); } },
     sitar: { name: 'Sitar & Veena (Indian)',
       move() { pluck(swar(-3, 261.63), 0.6, 0.28, 0, 1); },
       merge(v) { const i = lvl(v), f = swar(i); pluck(f, 1.4, 0.4, 0, 1); pluck(f * 2, 0.9, 0.12, 0.07, 1); pluck(swar(i + 1), 0.8, 0.1, 0.18, 1); },
