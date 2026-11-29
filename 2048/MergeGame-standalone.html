@@ -1327,7 +1327,7 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
   fillSelect($('tileset'), TILESETS, setKey);
 
   // ---------- Sound (Web Audio, no files needed) ----------
-  let ac = null, audioBlocked = false, swipeNow = false, hintShown = false;
+  let ac = null, bus = null, audioBlocked = false, swipeNow = false, hintShown = false;
   // Only play when the audio engine is really running. A suspended engine (browsers block it until a tap)
   // would otherwise queue sounds and release them all at once later, as the "wrong" sounds.
   function audioOK() {
@@ -1338,8 +1338,17 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
         if (swipeNow && !hintShown) { hintShown = true; setTimeout(() => toast('🔊 ' + t('tapSound')), 30); }
         return false;
       }
+      if (!bus) makeBus();
       audioBlocked = false; return true;
     } catch (e) { return false; }
+  }
+  // master bus: gentle compressor (no clipping when many sounds overlap) + short hall reverb
+  function makeBus() {
+    bus = ac.createGain(); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const conv = ac.createConvolver(), len = Math.floor(ac.sampleRate * 1.7), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.26;
+    bus.connect(comp); bus.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(ac.destination);
   }
   function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
@@ -1355,7 +1364,7 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g); g.connect(ac.destination);
+      o.connect(g); g.connect(bus);
       o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
@@ -1370,9 +1379,54 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
       s.buffer = nbuf; f.type = type || 'lowpass';
       f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(Math.max(f1, 30), t0 + dur);
       g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0); s.stop(t0 + dur + 0.02);
+      s.connect(f); f.connect(g); g.connect(bus); s.start(t0); s.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
+  // ---- celebration building blocks ----
+  function brass(freq, dur, vol, delay) {
+    if (!soundOn || !audioOK()) return;
+    try {
+      const t0 = ac.currentTime + (delay || 0), g = ac.createGain(), lp = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain();
+      lp.type = 'lowpass'; lp.Q.value = 1.4; lp.frequency.setValueAtTime(500, t0); lp.frequency.exponentialRampToValueAtTime(3200, t0 + 0.09); lp.frequency.exponentialRampToValueAtTime(1800, t0 + dur);
+      l.frequency.value = 5.4; lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(freq * 0.007, t0 + Math.max(0.3, dur * 0.6)); l.connect(lg);
+      [[-7, 'sawtooth', 1], [7, 'sawtooth', 1], [0, 'square', 0.5]].forEach(p => {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = p[1]; o.frequency.value = freq; o.detune.value = p[0]; og.gain.value = p[2] * 0.4;
+        lg.connect(o.frequency); o.connect(og); og.connect(lp); o.start(t0); o.stop(t0 + dur + 0.1);
+      });
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.035); g.gain.setValueAtTime(vol * 0.9, t0 + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.08);
+      lp.connect(g); g.connect(bus); l.start(t0); l.stop(t0 + dur + 0.1);
+    } catch (e) {}
+  }
+  function applause(dur, vol, delay) {
+    const n = Math.floor(dur * 38);
+    for (let i = 0; i < n; i++) {
+      const x = (Math.random() + Math.random() + Math.random()) / 3, tt = (delay || 0) + x * dur;
+      noise(0.015 + Math.random() * 0.035, 1500 + Math.random() * 2600, 700, vol * (0.45 + Math.random() * 0.55), tt, 'bandpass');
+    }
+    noise(dur * 0.9, 3800, 2400, vol * 0.1, (delay || 0) + dur * 0.05, 'bandpass');
+  }
+  function firework(delay, pitch) {
+    const p = pitch || 1, d = delay || 0;
+    tone(450 * p, 0.4, 'sine', 0.06, d, 1900 * p);
+    noise(0.4, 3800, 200, 0.26, d + 0.42, 'lowpass'); tone(85, 0.28, 'sine', 0.4, d + 0.42, 40);
+    for (let i = 0; i < 9; i++) noise(0.02, 7500, 3000, 0.07, d + 0.46 + i * 0.05 + Math.random() * 0.04, 'highpass');
+  }
+  function sparkle(delay, count) {
+    const N = [1568, 1760, 2093, 2349, 2637, 3136, 3520];
+    for (let i = 0; i < count; i++) tone(N[(i * 3 + i % 2) % N.length], 0.35, 'sine', 0.05 + Math.random() * 0.03, (delay || 0) + i * 0.045 + Math.random() * 0.02);
+  }
+  function fanfare(delay, vol) {
+    const d = delay || 0, v = vol || 0.2;
+    brass(392, 0.17, v, d); brass(523, 0.17, v, d + 0.18); brass(659, 0.17, v, d + 0.36);
+    [523, 659, 784, 1047].forEach(f => brass(f, 1.5, v * 0.8, d + 0.56));
+    tone(110, 0.22, 'sine', 0.5, d, 60); tone(110, 0.3, 'sine', 0.55, d + 0.56, 55);
+    noise(1.1, 9000, 3500, 0.12, d + 0.56, 'highpass');                       // cymbal crash
+  }
+  const party = (kind, k) => {
+    if (kind === 'win') { sparkle(0.6, 12); firework(0.9, 1); firework(1.6, 1.18); firework(2.3, 0.9); applause(3.6, 0.22, 1.0); }
+    else if (kind === 'mile') { sparkle(0.12, 6 + k * 2); applause(1.1 + k * 0.4, 0.15 + k * 0.02, 0.2); if (k >= 1) firework(0.25, 1 + k * 0.06); }
+    else { sparkle(0.5, 10); firework(0.55, 1.1); firework(1.15, 0.95); applause(2.6, 0.2, 0.5); }
+  };
   // ---- Indian instrument synthesis (raga Bhupali: Sa Re Ga Pa Dha) ----
   const RAGA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
   const swar = (i, base) => (base || 261.63) * RAGA[((i % 5) + 5) % 5] * Math.pow(2, Math.floor(i / 5));
@@ -1393,7 +1447,7 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
       const t0 = ac.currentTime + (delay || 0), s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
       s.buffer = buf; f.type = 'lowpass'; f.frequency.value = bright ? 6500 : 3800;
       g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0); s.stop(t0 + dur + 0.02);
+      s.connect(f); f.connect(g); g.connect(bus); s.start(t0); s.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
   function flute(freq, dur, vol, delay) {
@@ -1405,7 +1459,7 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
       l.frequency.value = 5.2; lg.gain.value = freq * 0.012; l.connect(lg); lg.connect(o.frequency);
       const g2 = ac.createGain(); g2.gain.value = 0.18; o2.connect(g2);
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.07); g.gain.setValueAtTime(vol, t0 + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g); g2.connect(g); g.connect(ac.destination);
+      o.connect(g); g2.connect(g); g.connect(bus);
       [o, o2, l].forEach(x => { x.start(t0); x.stop(t0 + dur + 0.05); });
       noise(Math.min(dur, 0.25), 5000, 2500, vol * 0.1, delay, 'bandpass');
     } catch (e) {}
@@ -1427,7 +1481,7 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
       lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 2.2;
       f1.type = 'peaking'; f1.frequency.value = 900; f1.gain.value = 7; f1.Q.value = 1.2;
       f2.type = 'peaking'; f2.frequency.value = 1900; f2.gain.value = 4; f2.Q.value = 1;
-      a.connect(mix); b.connect(bg); bg.connect(mix); mix.connect(lp); lp.connect(f1); f1.connect(f2); f2.connect(g); g.connect(ac.destination);
+      a.connect(mix); b.connect(bg); bg.connect(mix); mix.connect(lp); lp.connect(f1); f1.connect(f2); f2.connect(g); g.connect(bus);
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.04); g.gain.setValueAtTime(vol * 0.85, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       [a, b, l].forEach(o => { o.start(t0); o.stop(t0 + dur + 0.05); });
       noise(Math.min(dur, 0.18), 4200, 2000, vol * 0.12, delay, 'bandpass');
@@ -1472,10 +1526,10 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
     classic: { name: 'Classic',
       move() { tone(220, 0.09, 'triangle', 0.22, 0, 150); noise(0.05, 2200, 700, 0.08, 0, 'bandpass'); },
       merge(v) { const f = 330 * Math.pow(1.12, lvl(v)); tone(f, 0.16, 'sine', 0.18); tone(f * 1.5, 0.12, 'sine', 0.08, 0.04); },
-      win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.18, i * 0.12)); },
+      win() { fanfare(0, 0.2); },
       over() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'sawtooth', 0.1, i * 0.16)); },
-      mile(k) { const n = [523, 659, 784, 1047, 1319, 1568].slice(0, 3 + k); n.forEach((f, i) => { tone(f, 0.22, 'triangle', 0.17, i * 0.09); tone(f * 2, 0.12, 'sine', 0.05, i * 0.09); }); },
-      record() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]].forEach(a => { tone(a[0], 0.4, 'sawtooth', 0.07, a[1]); tone(a[0], 0.4, 'triangle', 0.12, a[1]); }); [1568, 1760, 2093, 2349, 2637].forEach((f, i) => tone(f, 0.18, 'sine', 0.07, 0.6 + i * 0.07)); tone(1047, 0.9, 'triangle', 0.15, 0.55); tone(1319, 0.9, 'triangle', 0.12, 0.55); tone(1568, 0.9, 'triangle', 0.12, 0.55); } },
+      mile(k) { [523, 659, 784, 1047, 1319].slice(0, 3 + k).forEach((f, i, a) => brass(f, i === a.length - 1 ? 0.7 : 0.12, 0.17, i * 0.1)); tone(110, 0.2, 'sine', 0.4, 0, 60); },
+      record() { brass(523, 0.14, 0.2, 0); brass(659, 0.14, 0.2, 0.15); brass(784, 0.14, 0.2, 0.3); [659, 784, 1047, 1319].forEach(f => brass(f, 1.3, 0.16, 0.48)); tone(110, 0.3, 'sine', 0.5, 0.48, 55); } },
     pop: { name: 'Bubble pop',
       move() { tone(520, 0.07, 'sine', 0.2, 0, 300); tone(780, 0.04, 'sine', 0.06, 0.03, 500); },
       merge(v) { const f = 260 + lvl(v) * 40; tone(f, 0.11, 'sine', 0.22, 0, f * 3); tone(f * 2, 0.06, 'sine', 0.1, 0.07, f * 4); },
@@ -1547,10 +1601,10 @@ window.DANCE_PHOTOS=["data:image/webp;base64,UklGRryoAABXRUJQVlA4WAoAAAAQAAAAjwE
   const sfx = {
     move() { PACKS[packKey].move(); },
     merge(v) { PACKS[packKey].merge(v); },
-    win() { PACKS[packKey].win(); },
+    win() { PACKS[packKey].win(); party('win'); },
     over() { PACKS[packKey].over(); },
-    mile(k) { PACKS[packKey].mile(k); },
-    record() { PACKS[packKey].record(); }
+    mile(k) { PACKS[packKey].mile(k); party('mile', k); },
+    record() { PACKS[packKey].record(); party('record'); }
   };
   function showSnd() { $('snd').textContent = soundOn ? '🔊' : '🔇'; }
 
