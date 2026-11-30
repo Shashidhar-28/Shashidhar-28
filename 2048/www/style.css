@@ -207,3 +207,57 @@ html:not(.mo),html:not(.mo) body{touch-action:none}
 .wlist{display:flex;flex-direction:column;gap:6px}
 .wh{margin:4px 0 0;font-size:15px;opacity:.8;font-weight:700}
 .wtile.wt{font-size:15px;font-weight:800}
+
+/* ===== Responsive: phones, tablets, landscape, desktop ===== */
+:root{--W:min(94vw,860px);--size:clamp(200px,min(94vw,calc((100vh - 130px)/1.42),820px),820px);--gap:calc(var(--size)*.022)}
+@supports (height:100dvh){:root{--size:clamp(200px,min(94vw,calc((100dvh - 130px)/1.42),820px),820px)}}
+main{width:var(--W)}
+#board{margin:0 auto}
+.bar button,.who button{font-size:clamp(14px,calc(var(--size)/27),24px);padding-top:clamp(9px,calc(var(--size)/48),16px);padding-bottom:clamp(9px,calc(var(--size)/48),16px)}
+.bar #snd,.who #langBtn,.who #winsBtn{flex-basis:clamp(48px,calc(var(--size)/8),84px)}
+.opts select{font-size:clamp(14px,calc(var(--size)/29),22px)}
+.opts{font-size:clamp(13px,calc(var(--size)/32),19px)}
+.goal .tile{width:clamp(64px,calc(var(--size)/5.2),150px);height:clamp(64px,calc(var(--size)/5.2),150px)}
+.gtxt b{font-size:clamp(13px,calc(var(--size)/32),19px)}
+.gtxt span{font-size:clamp(15px,calc(var(--size)/27),24px)}
+.gtxt small{font-size:clamp(12px,calc(var(--size)/36),18px)}
+.box{min-width:clamp(70px,calc(var(--size)/6),130px);padding:clamp(6px,calc(var(--size)/70),12px) clamp(12px,calc(var(--size)/32),24px)}
+.box b{font-size:clamp(20px,calc(var(--size)/20),36px)}
+.box span{font-size:clamp(11px,calc(var(--size)/42),16px)}
+.hint{font-size:clamp(13px,calc(var(--size)/36),18px)}
+#modalBody{width:min(92vw,clamp(380px,calc(var(--size)*.8),520px));max-height:90vh}
+#modalBody h3{font-size:clamp(22px,calc(var(--size)/20),30px)}
+
+/* landscape: controls on the left, board on the right */
+@media (orientation:landscape) and (min-aspect-ratio:11/10){
+  :root{--W:min(97vw,1280px);--size:clamp(200px,min(calc(100vh - 28px),56vw),880px)}
+  @supports (height:100dvh){:root{--size:clamp(200px,min(calc(100dvh - 28px),56vw),880px)}}
+  main{display:grid;grid-template-columns:minmax(0,1fr) var(--size);column-gap:clamp(14px,3vw,36px);align-content:center;align-items:start;min-height:100vh;padding-top:8px;padding-bottom:8px}
+  main>header,main>.bar,main>.who,main>.opts,main>.hint{grid-column:1}
+  main>#board{grid-column:2;grid-row:1/span 6;align-self:center;margin:0}
+  main>header{flex-wrap:wrap;gap:8px}
+  .bar button,.who button{font-size:clamp(13px,calc(var(--size)/30),20px)}
+}
+/* short landscape (phones on their side): tighten everything so it all fits without scrolling */
+@media (orientation:landscape) and (max-height:520px){
+  main{row-gap:0}
+  .goal .tile{width:56px;height:56px}
+  .gtxt small{display:none}
+  .bar{margin:6px 0 4px}.who{margin:0 0 6px}.opts{margin-bottom:4px}
+  .bar button,.who button{padding-top:7px;padding-bottom:7px;font-size:13px}
+  .opts label span{display:none}
+  .opts select{padding:6px 4px;font-size:13px}
+  .hint{display:none}
+  .box{padding:4px 10px;min-width:60px}.box b{font-size:17px}
+  #modalBody{max-height:94vh;padding:14px}
+}
+/* very small / narrow phones */
+@media (max-width:360px){.bar,.who,.opts{gap:5px}.bar button,.who button{font-size:13px;padding-left:4px;padding-right:4px}.bar #snd,.who #langBtn,.who #winsBtn{flex-basis:42px}.opts select{font-size:12px}}
+html,body{overflow-x:hidden}
+@media (max-height:620px){.hint{display:none}}
+@media (max-width:360px){
+  .goal{gap:8px}.goal .tile{width:54px;height:54px}
+  .gtxt span{font-size:13px}.gtxt b{font-size:11px}
+  .box{min-width:54px;padding:4px 8px}.box b{font-size:17px}.box span{font-size:10px}
+  .scores{gap:4px}
+}
