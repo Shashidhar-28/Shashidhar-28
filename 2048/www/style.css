@@ -261,3 +261,7 @@ html,body{overflow-x:hidden}
   .box{min-width:54px;padding:4px 8px}.box b{font-size:17px}.box span{font-size:10px}
   .scores{gap:4px}
 }
+
+/* Royal Luxury: objects sit on a wine-red velvet medallion with a gold rim */
+.tile.royalTile{background-image:radial-gradient(circle closest-side at 50% 50%,#8a2a58 0%,#4a0f2c 55%,#240510 88%,#f4d27a 90%,#c8922c 96%,rgba(200,146,44,0) 98%),linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.22))!important;background-size:93% 93%,100% 100%!important;background-position:50% 50%,0 0!important;background-repeat:no-repeat!important}
+.tile.royalTile img{width:80%;height:80%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,220,140,.35))}

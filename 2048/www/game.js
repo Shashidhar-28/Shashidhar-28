@@ -243,7 +243,7 @@
   function initLux() {
     if (TILESETS.lux.photos || !window.LUX_PHOTOS) return;
     TILESETS.lux.photos = true;
-    TILESETS.lux.labels = window.LUX_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
+    TILESETS.lux.labels = window.LUX_PHOTOS.map(u => `<img class="cut" data-r="1" src="${u}" alt="">`);
   }
   function initMisc() {
     if (TILESETS.misc.photos || !window.MISC_PHOTOS) return;
@@ -625,6 +625,7 @@
     if (lb.includes('class="photo')) el.classList.add('photoTile');
     if (lb.includes('class="food"')) el.classList.add('foodTile');
     if (lb.includes('class="cut"')) el.classList.add('cutTile');
+    if (lb.includes('data-r="1"')) el.classList.add('royalTile');
     if (lb.includes('class="gem"')) el.classList.add('gemTile');
     if (lb.includes('photo orig')) el.classList.add('photoOrig');
     if (TILESETS[setKey].live) { el.classList.add('liveTile', 'goalLive'); el.innerHTML = '<i class="gs g1"></i><i class="gs g2"></i><i class="gs g3"></i><span class="lv a10">' + lb + '</span>'; }
@@ -658,6 +659,7 @@
       if (label(v).includes('class="photo')) el.classList.add('photoTile');
       if (label(v).includes('class="food"')) el.classList.add('foodTile');
       if (label(v).includes('class="cut"')) el.classList.add('cutTile');
+      if (label(v).includes('data-r="1"')) el.classList.add('royalTile');
       if (label(v).includes('photo orig')) el.classList.add('photoOrig');
       if (label(v).includes('class="gem"')) {
         el.classList.add('gemTile'); el.innerHTML = label(v);
