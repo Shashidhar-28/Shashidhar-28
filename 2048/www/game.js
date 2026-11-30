@@ -234,17 +234,17 @@
   function initLux() {
     if (TILESETS.lux.photos || !window.LUX_PHOTOS) return;
     TILESETS.lux.photos = true;
-    TILESETS.lux.labels = window.LUX_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+    TILESETS.lux.labels = window.LUX_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
   }
   function initMisc() {
     if (TILESETS.misc.photos || !window.MISC_PHOTOS) return;
     TILESETS.misc.photos = true;
-    TILESETS.misc.labels = window.MISC_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+    TILESETS.misc.labels = window.MISC_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
   }
   function initDance() {
     if (TILESETS.dance.photos || !window.DANCE_PHOTOS) return;
     TILESETS.dance.photos = true;
-    TILESETS.dance.labels = window.DANCE_PHOTOS.map(u => `<img class="gem" src="${u}" alt="">`);
+    TILESETS.dance.labels = window.DANCE_PHOTOS.map(u => `<img class="cut" src="${u}" alt="">`);
   }
   function initOrig() {
     if (TILESETS.specsorig.labels || !window.EYE_PHOTOS_ORIG) return;
