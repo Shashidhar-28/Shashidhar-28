@@ -75,9 +75,18 @@
     $('sgX').onclick = closeModal;
   }
   function langModal() {
-    openModal(`<h3>🌐 ${t('langT')}</h3><div class="langs">` + Object.keys(LANGS).map(k => `<button class="lg ${k === lang ? 'on' : ''}" data-l="${k}">${LANGS[k]._n}</button>`).join('') + `</div><button id="lgX" class="ghost">${t('close')}</button>`);
+    openModal(`<h3>🌐 ${t('langT')}</h3><div class="langs">` + Object.keys(LANGS).map(k => `<button class="lg ${k === lang ? 'on' : ''}" data-l="${k}">${LANGS[k]._n}</button>`).join('') + `</div><button id="abBtn" class="ghost">ℹ️ ${t('about')}</button><button id="lgX" class="ghost">${t('close')}</button>`);
+    $('abBtn').onclick = aboutModal;
     document.querySelectorAll('.lg').forEach(b => b.onclick = () => { lang = b.dataset.l; ls.set('lang2048', lang); applyLang(); showWho(); if (!cur) {} closeModal(); });
     $('lgX').onclick = closeModal;
+  }
+  function aboutModal() {
+    openModal(`<h3>ℹ️ Merge Mania</h3>
+      <p class="mp">${t('aboutTxt')}</p>
+      <p class="mp"><b>Version 1.0</b><br>Pictures: original AI-generated artwork created for this game (no brand logos or characters).<br>Sounds: synthesised in the app, no recordings.</p>
+      <p class="mp"><b>three.js</b> — MIT License<br>Copyright © 2010-2021 three.js authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the above copyright notice and this permission notice being included in all copies. The software is provided "as is", without warranty of any kind.</p>
+      <button id="abX" class="ghost">${t('close')}</button>`);
+    $('abX').onclick = closeModal;
   }
   function boardModal() {
     const r = ranking(), medal = ['🥇', '🥈', '🥉'];
