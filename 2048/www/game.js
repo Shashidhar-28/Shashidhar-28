@@ -748,10 +748,14 @@
   function showOverlay(text, canKeep) {
     $('msg').textContent = text;
     $('keep').hidden = !canKeep;
+    const over = !canKeep && !!prev;   // game over: let the player look at the board or undo the last move
+    $('ovUndo').hidden = !over; $('ovView').hidden = !over; $('ovUndo').textContent = '↩ ' + t('undo');
     $('overlay').hidden = false;
   }
 
   $('new').onclick = $('again').onclick = start;
+  $('ovUndo').onclick = () => $('undo').click();
+  $('ovView').onclick = () => { $('overlay').hidden = true; toast('↩ ' + t('undo') + ' / ' + t('new')); };
   $('keep').onclick = () => { keepGoing = true; $('overlay').hidden = true; tickStart(); };
   $('undo').onclick = () => {
     if (!prev) return;
