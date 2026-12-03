@@ -1,0 +1,227 @@
+:root {
+  --bg: #0f1020;
+  --panel: #181a33;
+  --ink: #e8e9ff;
+  --muted: #8b8fc4;
+  --accent: #22d3ee;
+  --grid: rgba(255, 255, 255, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior: none;
+}
+
+body { padding: 0 16px; }
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+}
+
+.layout {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 128px;
+  flex: 0 0 auto;
+}
+
+.panel, .box, .ctrl {
+  background: var(--panel);
+  border-radius: 10px;
+}
+
+.panel {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+#hold, #next {
+  width: 112px;
+  height: auto;
+  display: block;
+}
+#next { height: 280px; }
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.box {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.box span {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+.box b {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.boardWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+#board {
+  display: block;
+  /* Board is 1:2; size it from whichever limit is smaller: height, or the space left beside the side panels */
+  width: min(300px, calc(min(70vh, 600px) / 2), calc(100vw - 300px));
+  height: auto;
+  background: #0a0b18;
+  border-radius: 8px;
+  border: 2px solid #2a2d55;
+  touch-action: none;
+}
+
+#toast {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+  color: #fff;
+  text-shadow: 0 0 12px var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#toast.show { opacity: 1; }
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 9, 20, 0.78);
+  border-radius: 8px;
+}
+#overlay.show { display: flex; }
+
+.card {
+  text-align: center;
+  padding: 16px;
+}
+.card h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+}
+.card p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+#startBtn {
+  background: var(--accent);
+  color: #04202a;
+  font-weight: 800;
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.ctrl {
+  padding: 10px;
+  font-size: 0.85rem;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.key {
+  height: 52px;
+  background: var(--panel);
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.key:active { background: #2a2e60; }
+.key[data-act="hold"], .key[data-act="drop"] {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Narrow phones: shrink side panels so the board keeps its size */
+@media (max-width: 520px) {
+  body { padding: 0 16px; }
+  .layout { gap: 8px; }
+  .side { width: 76px; gap: 8px; }
+  .panel { padding: 5px; }
+  #hold, #next { width: 66px; }
+  #next { height: 165px; }
+  .box { padding: 6px; }
+  .box span { font-size: 0.55rem; letter-spacing: 0.05em; }
+  .box b { font-size: 0.9rem; }
+  .ctrl { font-size: 1rem; padding: 6px 0; }
+  #board { width: min(300px, calc(100vw - 210px)); }
+}
