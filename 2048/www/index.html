@@ -22,7 +22,7 @@
     <button id="fx" aria-label="Sparkle effects">✨</button>
     <button id="sgBtn" aria-label="Sargam keyboard">🎵</button>
   </div>
-  <div class="who"><button id="whoBtn" aria-label="Change player">👤 <span id="whoName">Player</span></button><button id="boardBtn" aria-label="Leaderboard">🏆 <span id="whoTop">Ranking</span></button><button id="winsBtn" aria-label="My wins">🏅</button><button id="langBtn" aria-label="Language">🌐</button></div>
+  <div class="who"><button id="whoBtn" aria-label="Change player">👤 <span id="whoName">Player</span></button><button id="boardBtn" aria-label="Leaderboard">🏆 <span id="whoTop">Ranking</span></button><button id="winsBtn" aria-label="My wins">🏅</button><button id="rpBtn" aria-label="Replay">🎬</button><button id="langBtn" aria-label="Language">🌐</button></div>
   <div class="opts">
     <label><span data-i18n="colours">Colours</span> <select id="theme"></select></label>
     <label><span data-i18n="tiles">Tiles</span> <select id="tileset"></select></label>
@@ -32,8 +32,9 @@
   <div id="toast" role="status"></div>
   <div id="swara"></div>
   <div id="modal" hidden><div id="modalBody"></div></div>
-  <div id="overlay" hidden><div><h2 id="msg"></h2><button id="ovUndo" hidden>↩ Undo</button><button id="ovView" data-i18n="viewBoard" hidden>View board</button><button id="again" data-i18n="again">Play again</button><button id="keep" data-i18n="keep" hidden>Keep going</button></div></div>
+  <div id="overlay" hidden><div><h2 id="msg"></h2><button id="ovUndo" hidden>↩ Undo</button><button id="ovView" data-i18n="viewBoard" hidden>View board</button><button id="ovReplay">🎬 Replay</button><button id="again" data-i18n="again">Play again</button><button id="keep" data-i18n="keep" hidden>Keep going</button></div></div>
   <p class="hint" data-i18n="swipe">Swipe or use arrow keys</p>
+  <div id="rpBar" hidden><div class="rpTop"><b id="rpStep">0 / 0</b><input id="rpSeek" type="range" min="0" max="0" value="0" aria-label="Replay position"></div><div class="rpBtns"><button id="rpFirst" aria-label="Start">⏮</button><button id="rpPrev" aria-label="Back">◀</button><button id="rpPlay" aria-label="Play">⏸</button><button id="rpNext" aria-label="Next">▶</button><button id="rpSpd">1×</button><button id="rpClose">✕</button></div></div>
 </main>
 <script src="lib/three.min.js"></script>
 <script src="i18n.js"></script>

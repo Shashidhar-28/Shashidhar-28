@@ -265,3 +265,13 @@ html,body{overflow-x:hidden}
 /* Royal Luxury: objects sit on a wine-red velvet medallion with a gold rim */
 .tile.royalTile{background-image:radial-gradient(circle closest-side at 50% 50%,#8a2a58 0%,#4a0f2c 55%,#240510 88%,#f4d27a 90%,#c8922c 96%,rgba(200,146,44,0) 98%),linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.22))!important;background-size:93% 93%,100% 100%!important;background-position:50% 50%,0 0!important;background-repeat:no-repeat!important}
 .tile.royalTile img{width:80%;height:80%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,220,140,.35))}
+/* ---- Replay ---- */
+#rpBar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,#000);border-top:2px solid rgba(255,210,58,.6);display:flex;flex-direction:column;gap:8px;align-items:center}
+#rpBar[hidden]{display:none}
+#rpBar .rpTop{display:flex;align-items:center;gap:10px;width:min(560px,100%)}
+#rpBar #rpSeek{flex:1;accent-color:#ffd23a}
+#rpBar .rpBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#rpBar button{min-width:44px;min-height:44px;font-size:18px}
+body.replaying #undo,body.replaying #new{opacity:.4;pointer-events:none}
+body.replaying #board{outline:3px solid #ffd23a;outline-offset:3px;border-radius:10px}
+#rpBtn[disabled]{opacity:.4}

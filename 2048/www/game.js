@@ -583,6 +583,7 @@
   function showSnd() { $('snd').textContent = soundOn ? '🔊' : '🔇'; }
 
   // ---------- Board ----------
+  let rec = { start: null, moves: [] }, replaying = false;
   let grid, score, best, prev, won, keepGoing, bestAtStart, recordShown, milestones, topAtStart = 0, tookTop = false;
   // ---------- Timer & best times ----------
   let elapsed = 0, lastTick = 0, ticking = false, timerH = null;
@@ -697,12 +698,13 @@
     tickStop(); elapsed = 0; wasTicking = false; showTimes();
     best = playerBest(); bestAtStart = best; topAtStart = topOther(); tookTop = false; recordShown = false; milestones = new Set();
     G2048.addRandom(grid); G2048.addRandom(grid);
+    rec = { start: grid.map(x => x.slice()), moves: [] };
     $('overlay').hidden = true;
-    render();
+    render(); showRpBtn();
   }
 
   function act(dir) {
-    if (!$('overlay').hidden || !$('modal').hidden || !cur) return;
+    if (replaying || !$('overlay').hidden || !$('modal').hidden || !cur) return;
     const r = G2048.move(grid, dir);
     if (!r.moved) return;
     tickStart();
@@ -711,6 +713,7 @@
     grid = r.grid; score += r.score;
     if (score > best) { best = score; lb[cur] = { best: score, set: setKey, t: Date.now() }; saveLb(); showWho(); }
     const pos = G2048.addRandom(grid);
+    rec.moves.push({ d: dir, p: pos ? [pos[0], pos[1], grid[pos[0]][pos[1]]] : null }); showRpBtn();
     render(pos, merged);
     if (fxOn) merged.forEach(k => { const [a, b] = k.split(',').map(Number); burst(a, b, grid[a][b] >= 128); });
     let top = 0;
@@ -749,9 +752,67 @@
     $('msg').textContent = text;
     $('keep').hidden = !canKeep;
     const over = !canKeep && !!prev;   // game over: let the player look at the board or undo the last move
+    $('ovReplay').textContent = '🎬 ' + t('replay');
     $('ovUndo').hidden = !over; $('ovView').hidden = !over; $('ovUndo').textContent = '↩ ' + t('undo');
     $('overlay').hidden = false;
   }
+
+  // ---------- Replay: watch the game you just played, step by step ----------
+  function showRpBtn() { $('rpBtn').disabled = !rec.moves.length; }
+  let rpFrames = [], rpI = 0, rpTimer = null, rpPlaying = false, rpSpeed = 1, rpSaved = null;
+  const RP_MS = { 1: 800, 2: 400, 4: 180 };
+  function buildFrames() {
+    let g = rec.start.map(x => x.slice()), sc = 0;
+    rpFrames = [{ grid: g.map(x => x.slice()), score: 0, pos: null, merged: null }];
+    rec.moves.forEach(m => {
+      const r = G2048.move(g, m.d), mg = mergedCells(g, r.grid);
+      g = r.grid; sc += r.score;
+      if (m.p) g[m.p[0]][m.p[1]] = m.p[2];
+      rpFrames.push({ grid: g.map(x => x.slice()), score: sc, pos: m.p, merged: mg });
+    });
+  }
+  function rpShow(i, quiet) {
+    rpI = Math.max(0, Math.min(rpFrames.length - 1, i));
+    const f = rpFrames[rpI];
+    grid = f.grid.map(x => x.slice()); score = f.score;
+    render(f.pos, f.merged);
+    if (f.merged && fxOn) f.merged.forEach(k => { const [a, b] = k.split(',').map(Number); burst(a, b, grid[a][b] >= 128); });
+    if (!quiet && soundOn) { let top = 0; if (f.merged) f.merged.forEach(k => { const [a, b] = k.split(',').map(Number); top = Math.max(top, grid[a][b]); }); if (top) sfx.merge(Math.min(top, 64)); else if (rpI) sfx.move(); }
+    $('rpStep').textContent = rpI + ' / ' + (rpFrames.length - 1);
+    $('rpSeek').max = rpFrames.length - 1; $('rpSeek').value = rpI;
+    $('rpPlay').textContent = rpPlaying ? '⏸' : (rpI >= rpFrames.length - 1 ? '🔁' : '▶');
+  }
+  function rpStop() { rpPlaying = false; clearTimeout(rpTimer); }
+  function rpTick() {
+    if (!rpPlaying) return;
+    if (rpI >= rpFrames.length - 1) { rpStop(); rpShow(rpI, true); return; }
+    rpShow(rpI + 1);
+    rpTimer = setTimeout(rpTick, RP_MS[rpSpeed]);
+  }
+  function rpPlay() {
+    if (rpI >= rpFrames.length - 1) rpShow(0, true);
+    rpPlaying = true; $('rpPlay').textContent = '⏸'; clearTimeout(rpTimer); rpTimer = setTimeout(rpTick, RP_MS[rpSpeed]);
+  }
+  function openReplay() {
+    if (!rec.moves.length || replaying) return;
+    tickStop();
+    rpSaved = { grid: grid.map(x => x.slice()), score, ov: !$('overlay').hidden };
+    replaying = true; document.body.classList.add('replaying');
+    $('overlay').hidden = true; $('rpBar').hidden = false;
+    buildFrames(); rpShow(0, true); rpPlay();
+  }
+  function closeReplay() {
+    rpStop(); replaying = false; document.body.classList.remove('replaying'); $('rpBar').hidden = true;
+    grid = rpSaved.grid; score = rpSaved.score; render();
+    if (rpSaved.ov) $('overlay').hidden = false;
+  }
+  $('rpBtn').onclick = openReplay; $('ovReplay').onclick = openReplay; $('rpClose').onclick = closeReplay;
+  $('rpPlay').onclick = () => { if (rpPlaying) { rpStop(); rpShow(rpI, true); } else rpPlay(); };
+  $('rpNext').onclick = () => { rpStop(); rpShow(rpI + 1); };
+  $('rpPrev').onclick = () => { rpStop(); rpShow(rpI - 1, true); };
+  $('rpFirst').onclick = () => { rpStop(); rpShow(0, true); };
+  $('rpSeek').oninput = e => { rpStop(); rpShow(+e.target.value, true); };
+  $('rpSpd').onclick = () => { rpSpeed = rpSpeed === 1 ? 2 : rpSpeed === 2 ? 4 : 1; $('rpSpd').textContent = rpSpeed + '×'; };
 
   $('new').onclick = $('again').onclick = start;
   $('ovUndo').onclick = () => $('undo').click();
@@ -759,7 +820,7 @@
   $('keep').onclick = () => { keepGoing = true; $('overlay').hidden = true; tickStart(); };
   $('undo').onclick = () => {
     if (!prev) return;
-    grid = prev.grid; score = prev.score; prev = null;
+    grid = prev.grid; score = prev.score; prev = null; rec.moves.pop(); showRpBtn();
     $('overlay').hidden = true; render(); sfx.move();
   };
   $('sndpack').onchange = e => { packKey = e.target.value; ls.set('pack2048', packKey); if (!soundOn) { soundOn = true; ls.set('sound2048', 'on'); showSnd(); } sfx.merge(64); e.target.blur(); };
