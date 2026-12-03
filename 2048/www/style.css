@@ -275,3 +275,8 @@ html,body{overflow-x:hidden}
 body.replaying #undo,body.replaying #new{opacity:.4;pointer-events:none}
 body.replaying #board{outline:3px solid #ffd23a;outline-offset:3px;border-radius:10px}
 #rpBtn[disabled]{opacity:.4}
+/* replay: free up room so the board is never hidden behind the control bar */
+body.replaying .bar,body.replaying .who,body.replaying .opts,body.replaying .hint{display:none}
+body.replaying main{padding-bottom:150px}
+#rpBar{gap:4px;padding-top:6px}
+#rpBar button{min-width:40px;min-height:40px}
