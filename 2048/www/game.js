@@ -707,7 +707,7 @@
     if (replaying || !$('overlay').hidden || !$('modal').hidden || !cur) return;
     const r = G2048.move(grid, dir);
     if (!r.moved) return;
-    tickStart();
+    tickStart(); if ($('hintArrow')) $('hintArrow').hidden = true;
     prev = { grid: grid.map(x => x.slice()), score };
     const merged = mergedCells(grid, r.grid);
     grid = r.grid; score += r.score;
@@ -756,6 +756,55 @@
     $('ovUndo').hidden = !over; $('ovView').hidden = !over; $('ovUndo').textContent = '↩ ' + t('undo');
     $('overlay').hidden = false;
   }
+
+  // ---------- Hint: suggest a good move (2-ply look-ahead) ----------
+  function heur(g) {
+    let empty = 0, mx = 0, smooth = 0, mono = 0;
+    const L = g.map(r => r.map(v => v ? Math.log2(v) : 0));
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      if (!g[i][j]) empty++; else mx = Math.max(mx, L[i][j]);
+      if (j < 3 && g[i][j] && g[i][j + 1]) smooth -= Math.abs(L[i][j] - L[i][j + 1]);
+      if (i < 3 && g[i][j] && g[i + 1][j]) smooth -= Math.abs(L[i][j] - L[i + 1][j]);
+    }
+    const line = a => { let up = 0, dn = 0; for (let k = 0; k < 3; k++) { const d = a[k] - a[k + 1]; if (d > 0) up += d; else dn -= d; } return Math.min(up, dn); };
+    for (let i = 0; i < 4; i++) { mono -= line(L[i]); mono -= line([L[0][i], L[1][i], L[2][i], L[3][i]]); }
+    const corner = [L[0][0], L[0][3], L[3][0], L[3][3]].includes(mx) ? mx * 2 : 0;
+    return empty * 2.7 + smooth * 0.25 + mono * 1.0 + corner;
+  }
+  function bestHint() {
+    let best = -1, bs = -1e9;
+    for (let d = 0; d < 4; d++) {
+      const r = G2048.move(grid, d); if (!r.moved) continue;
+      let s = r.score * 0.02;
+      const cells = G2048.emptyCells(r.grid);
+      if (!cells.length) s += heur(r.grid);
+      else {
+        let tot = 0, n = 0;
+        const sample = cells.length > 8 ? cells.filter((_, i) => i % 2 === 0) : cells;
+        sample.forEach(([i, j]) => {
+          const g2 = r.grid.map(x => x.slice()); g2[i][j] = 2;
+          let m2 = -1e9;
+          for (let e = 0; e < 4; e++) { const q = G2048.move(g2, e); if (q.moved) m2 = Math.max(m2, heur(q.grid) + q.score * 0.02); }
+          tot += m2 > -1e9 ? m2 : -500; n++;
+        });
+        s += tot / n;
+      }
+      if (s > bs) { bs = s; best = d; }
+    }
+    return best;
+  }
+  let hintT = null;
+  function showHint() {
+    if (replaying || !$('overlay').hidden || !$('modal').hidden) return;
+    const d = bestHint(); if (d < 0) return;
+    let el = $('hintArrow');
+    if (!el) { el = document.createElement('div'); el.id = 'hintArrow'; board.appendChild(el); }
+    el.textContent = ['←', '↑', '→', '↓'][d]; el.hidden = false;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    clearTimeout(hintT); hintT = setTimeout(() => { el.hidden = true; }, 1800);
+    sfx.move();
+  }
+  $('hint').onclick = showHint;
 
   // ---------- Replay: watch the game you just played, step by step ----------
   function showRpBtn() { $('rpBtn').disabled = !rec.moves.length; }

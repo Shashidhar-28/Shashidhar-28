@@ -280,3 +280,16 @@ body.replaying .bar,body.replaying .who,body.replaying .opts,body.replaying .hin
 body.replaying main{padding-bottom:150px}
 #rpBar{gap:4px;padding-top:6px}
 #rpBar button{min-width:40px;min-height:40px}
+
+/* replay (portrait): board + controls centred together, controls right under the board */
+@media not all and (orientation:landscape) and (min-aspect-ratio:11/10){
+  body.replaying main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px}
+  body.replaying #rpBar{position:static;margin-top:16px;padding:0;border:0;background:none}
+  body.replaying #rpBar .rpTop,body.replaying #rpBar .rpBtns{width:100%}
+}
+/* hint */
+.bar #hint{flex:0 0 52px;font-size:18px;padding:8px 0}
+#hintArrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-size:calc(var(--size)/3.2);line-height:1;padding:.12em .28em;border-radius:.3em;background:rgba(255,210,58,.92);color:#3a2300;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 8px 30px rgba(0,0,0,.35);animation:hintPulse .55s ease-in-out 3}
+@keyframes hintPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
+#hintArrow[hidden]{display:none}
+#hintArrow{font-size:calc(var(--size)/6);font-weight:900;padding:.08em .32em;border-radius:999px;top:50%;opacity:.95}
