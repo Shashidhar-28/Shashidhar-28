@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d8fd9">
+<title>ಮನೋ ಆಕಾಶ</title>
+<meta name="claude:search" content="A Kannada mobile app that turns your mood into weather you paint with your finger: drag for sun or clouds, tap for rain, hold for a rainbow, add thunder. Each saved day becomes a small sky in a scrollable diary, with a gentle weekday forecast of your moods. Worries can be typed into a cloud and tapped so they rain away. Mood tracker, feelings journal, weather diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;800&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, calm, a little playful — a pocket sky that listens.
+   IDEA: a weather diary: each day's feeling is painted as a sky and pinned like a postcard.
+   PICTURE: a living canvas sky (sun, clouds, rain, wind, thunder, rainbow) filling the top of the phone.
+   COLOUR and TYPE: sky blue #3d8fd9 dominant, hill green support, coral #ff6b4a accent; Baloo Tamma 2 + Noto Sans Kannada.
+   LAYOUT: phone: title, sky, controls, diary, forecast. Wide: sky left, diary and forecast right. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8fd,#0d141f);--card:light-dark(#fff,#16202e);--ink:light-dark(#14202e,#e7eef7);--mute:light-dark(#5a6b7e,#9fb0c4);--line:light-dark(#dbe6f1,#26354a);--sky:#3d8fd9;--acc:#ff6b4a;--leaf:#4f8f56}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Kannada",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:"Baloo Tamma 2","Noto Sans Kannada",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8vw,44px);font-weight:800;color:var(--sky)}
+h2{font-size:24px;font-weight:600;margin-bottom:10px}
+.top{padding:18px max(4vw,16px) 8px;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.top p{margin:2px 0 0;color:var(--mute);font-size:15px}
+#today{font-size:14px;color:var(--mute);white-space:nowrap}
+.grid{display:grid;gap:16px;padding:8px max(4vw,16px) 32px;max-width:1240px;margin:auto}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.skyCard{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+.fig{position:relative;height:min(56vh,480px);min-height:300px;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.mood{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.82);color:#14202e;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px;pointer-events:none}
+.banner{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(10,20,32,.78);color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner[hidden]{display:none}
+.hint{font-size:14px;color:var(--mute);margin:10px 2px 6px}
+.hint b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%;font-size:17px}
+button.ghost{background:transparent;color:inherit;border-color:rgba(255,255,255,.5)}
+.meters{display:grid;gap:6px;margin:10px 0}
+.m{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:14px}
+.m i{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.m i b{display:block;height:100%;border-radius:9px;transition:width .2s}
+.m span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 10px}
+#status{font-size:14px;color:var(--leaf);min-height:1.4em;margin-top:6px;text-align:center}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.day{flex:none;width:132px;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:0 0 8px;background:var(--bg);text-align:left;min-height:0;overflow:hidden}
+.day canvas{display:block;width:100%;height:96px}
+.day div{padding:6px 10px 0;font-size:13px;line-height:1.35}
+.day small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.on{outline:3px solid var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.big{font-family:"Baloo Tamma 2",sans-serif;font-size:22px;line-height:1.25;margin:0 0 10px}
+.wk{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.wk i{height:14px;border-radius:9px;background:linear-gradient(90deg,#8796a8,#ffd25a)}
+.empty{color:var(--mute);font-size:15px}
+.sheet{position:fixed;inset:0;background:rgba(5,12,22,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);width:min(560px,100%);border-radius:22px 22px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 28px}
+@media(prefers-reduced-motion:reduce){.m i b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>ಮನೋ ಆಕಾಶ</h1><p>ನಿಮ್ಮ ಮನಸ್ಸಿನ ಹವಾಮಾನವನ್ನು ಬೆರಳಿನಿಂದ ಚಿತ್ರಿಸಿ</p></div>
+  <div id="today"></div>
+</header>
+<main class="grid">
+  <section class="card skyCard">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="ಇಂದಿನ ಮನಸ್ಸಿನ ಆಕಾಶ"></canvas>
+      <div class="mood" id="mood"></div>
+      <div class="banner" id="banner" hidden><span id="bannerTxt"></span><button class="ghost" id="back">ಇಂದಿಗೆ ಹಿಂತಿರುಗಿ</button></div>
+    </div>
+    <p class="hint"><b>ಮೇಲೆ ಎಳೆಯಿರಿ</b> ಬಿಸಿಲು · <b>ಕೆಳಗೆ</b> ಮೋಡ · <b>ಅಡ್ಡ ಎಳೆಯಿರಿ</b> ಗಾಳಿ · <b>ತಟ್ಟಿ</b> ಮಳೆ · <b>ಒತ್ತಿ ಹಿಡಿಯಿರಿ</b> ಮಳೆಬಿಲ್ಲು</p>
+    <div class="row">
+      <button id="thunder">ಗುಡುಗು: 0</button>
+      <button id="worryBtn">ಚಿಂತೆಯನ್ನು ಮೋಡವಾಗಿಸಿ</button>
+      <button id="reset">ಹೊಸದಾಗಿ</button>
+    </div>
+    <div class="meters" id="meters"></div>
+    <input id="noteIn" maxlength="80" placeholder="ಇಂದಿನ ಒಂದು ಸಾಲು… (ಐಚ್ಛಿಕ)">
+    <button class="primary" id="save">ಇಂದಿನ ಆಕಾಶ ಉಳಿಸಿ</button>
+    <div id="status" role="status"></div>
+  </section>
+  <div style="display:grid;gap:16px">
+    <section class="card">
+      <h2>ಆಕಾಶದ ದಿನಚರಿ</h2>
+      <div class="strip" id="strip"></div>
+      <p class="note" id="sampleNote" hidden>ಇವು ಮಾದರಿ ದಿನಗಳು. ನೀವು ಮೊದಲ ಬಾರಿ ಉಳಿಸಿದಾಗ ಇವು ಮಾಯವಾಗುತ್ತವೆ.</p>
+      <div class="row"><button id="prev">ಹಿಂದೆ</button><button id="next">ಮುಂದೆ</button></div>
+    </section>
+    <section class="card">
+      <h2>ಮನದ ಮುನ್ಸೂಚನೆ</h2>
+      <div id="fc"></div>
+    </section>
+    <section class="card">
+      <h2>ಹಗುರಾದ ಮನಸ್ಸು</h2>
+      <p class="big" id="released"></p>
+      <p class="note">ಚಿಂತೆಯ ಮೋಡದ ಮೇಲೆ ತಟ್ಟಿದರೆ ಅದು ಮಳೆಯಾಗಿ ಕರಗುತ್ತದೆ. ಆ ಪದಗಳನ್ನು ಆ್ಯಪ್ ಎಲ್ಲೂ ಉಳಿಸುವುದಿಲ್ಲ; ಎಷ್ಟು ಬಿಟ್ಟಿರಿ ಎಂಬ ಎಣಿಕೆ ಮಾತ್ರ.</p>
+      <details><summary>ಬ್ಯಾಕಪ್ ಮತ್ತು ಮರುಸ್ಥಾಪನೆ</summary>
+        <div class="row"><button id="copyBk">ಬ್ಯಾಕಪ್ ನಕಲಿಸಿ</button></div>
+        <textarea id="bkIn" rows="3" placeholder="ಬ್ಯಾಕಪ್ ಪಠ್ಯವನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ"></textarea>
+        <button id="restore">ಮರುಸ್ಥಾಪಿಸಿ</button> <span id="bkMsg"></span>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>ನಿಮ್ಮ ಆಕಾಶಗಳು ಈ ಫೋನ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತವೆ; ಯಾವುದೂ ಹೊರಗೆ ಹೋಗುವುದಿಲ್ಲ.</footer>
+
+<div class="sheet" id="sheet" hidden><div>
+  <h2>ಮನಸ್ಸಿನ ಭಾರ ಏನು?</h2>
+  <input id="worryIn" maxlength="40" placeholder="ಉದಾ: ನಾಳೆಯ ಪರೀಕ್ಷೆ">
+  <div class="row"><button class="primary" id="worryGo" style="width:auto;flex:1">ಆಕಾಶಕ್ಕೆ ಕಳುಹಿಸಿ</button><button id="worryX">ಬೇಡ</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='manoAkasha.v1';
+const WD=['ಭಾನುವಾರ','ಸೋಮವಾರ','ಮಂಗಳವಾರ','ಬುಧವಾರ','ಗುರುವಾರ','ಶುಕ್ರವಾರ','ಶನಿವಾರ'];
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const kdate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=d=>{try{return d.toLocaleDateString('kn-IN',{day:'numeric',month:'short'})}catch(e){return d.getDate()+'/'+(d.getMonth()+1)}};
+const clamp=v=>Math.max(0,Math.min(1,v));
+const fr=x=>{const s=Math.sin(x*12.9898)*43758.5453;return s-Math.floor(s)};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+let data={days:{},released:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)data=Object.assign(data,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+if(!Object.keys(data.days).length){
+  const P=[[.85,.05,.3,0,.2,'ಸ್ನೇಹಿತರ ಜೊತೆ ಚಹಾ'],[.4,.5,.2,0,0,'ಕೆಲಸ ಜಾಸ್ತಿ'],[.25,.7,.6,2,0,'ಮನೆಯಲ್ಲಿ ಜಗಳ'],[.55,.35,.4,0,.8,'ಕ್ಷಮೆ ಕೇಳಿದೆ, ಹಗುರ'],[.75,.1,.5,0,0,'ಓಟಕ್ಕೆ ಹೋದೆ'],[.35,.2,.1,0,0,'ಬೇಸರದ ದಿನ'],[.9,0,.2,0,.5,'ಅಮ್ಮನ ಕೈ ಅಡುಗೆ']];
+  const t=new Date();P.forEach((p,i)=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(P.length-i));data.days[dkey(d)]={sun:p[0],rain:p[1],wind:p[2],thunder:p[3],bow:p[4],note:p[5],sample:true}});
+}
+const todayK=dkey(new Date());
+const blank=()=>({sun:.6,rain:0,wind:.2,thunder:0,bow:0});
+let st=Object.assign(blank(),data.days[todayK]&&!data.days[todayK].sample?data.days[todayK]:{});
+let view=null;
+$('noteIn').value=st.note||'';
+$('today').textContent=WD[new Date().getDay()]+', '+fmt(new Date());
+
+const moodOf=s=>s.bow>.5?'ಮಳೆಬಿಲ್ಲಿನ ಭರವಸೆ':s.thunder>=2?'ಗುಡುಗಿನ ಮನಸ್ಸು':s.rain>.55?'ಮಳೆಯ ಮನಸ್ಸು':s.sun>.7&&s.rain<.2?'ಬಿಸಿಲು ಮನಸ್ಸು':s.sun<.35?'ಮೋಡ ಕವಿದ ಮನಸ್ಸು':s.wind>.7?'ಬಿರುಗಾಳಿಯ ಮನಸ್ಸು':'ಮಿಶ್ರ ಹವಾಮಾನ';
+const score=s=>clamp(.5+s.sun*.5-s.rain*.35-s.thunder*.1+s.bow*.25-.15);
+
+function cloud(c,x,y,r,col){c.fillStyle=col;c.beginPath();
+  [[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.45,-.35,.75],[.45,-.3,.8]].forEach(([dx,dy,k])=>{c.moveTo(x+dx*r+k*r,y+dy*r);c.arc(x+dx*r,y+dy*r,k*r,0,7)});c.fill()}
+
+function sky(c,W,H,s,t,flash){
+  const th=s.thunder/3,k=s.sun;
+  const top=mix(mix([118,130,146],[52,140,222],k),[40,44,60],th*.5),bot=mix(mix([196,203,212],[200,234,255],k),[90,96,110],th*.4);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(bot));c.fillStyle=g;c.fillRect(0,0,W,H);
+  const m=Math.min(W,H);
+  if(k>.04){const sx=W*.78,sy=H*(.34-.16*k),r=m*.085;const rg=c.createRadialGradient(sx,sy,r*.4,sx,sy,r*3.2);rg.addColorStop(0,`rgba(255,226,130,${.55*k})`);rg.addColorStop(1,'rgba(255,226,130,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);c.fillStyle=`rgba(255,212,84,${Math.min(1,k*1.4)})`;c.beginPath();c.arc(sx,sy,r,0,7);c.fill()}
+  if(s.bow>0){const R=m*.78,cols=['#e8453c','#f39a2c','#f6d43a','#5cb85c','#3b8fd9','#5a4fcf','#9b4fc0'];c.lineWidth=R*.04;cols.forEach((cl,i)=>{c.strokeStyle=cl;c.globalAlpha=s.bow*.55;c.beginPath();c.arc(W*.45,H*1.02,R-i*R*.04,Math.PI,0);c.stroke()});c.globalAlpha=1}
+  const n=1+Math.round((1-k)*6+s.rain*2+th*2);
+  for(let i=0;i<n;i++){const sp=(10+s.wind*90)*(.6+fr(i+3)*.7),span=W+m*.6;let x=((fr(i)*span+t*sp)%span)-m*.3;const y=H*(.06+fr(i+9)*.34),r=m*(.06+fr(i+5)*.05);
+    const v=Math.round(255-(1-k)*55-s.rain*70-th*70);cloud(c,x,y,r,`rgb(${v},${v},${Math.min(255,v+8)})`)}
+  const drops=Math.round(s.rain*W*H/1800);c.strokeStyle='rgba(220,235,255,.75)';c.lineWidth=1.4;c.beginPath();
+  for(let i=0;i<drops;i++){const sp=420+fr(i+7)*260,y=(fr(i+1)*H+t*sp)%H,x=((fr(i+2)*(W+120)+y*s.wind*.7)%(W+120))-60;c.moveTo(x,y);c.lineTo(x+s.wind*9,y+12)}c.stroke();
+  const hill=(base,amp,ph,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=W/24)c.lineTo(x,H*base-Math.sin(x/W*3+ph)*H*amp);c.lineTo(W,H);c.fill()};
+  hill(.86,.05,1,rgb(mix([96,110,104],[96,160,98],k)));hill(.93,.035,4,rgb(mix([70,84,80],[64,128,74],k)));
+  if(flash>0){c.fillStyle=`rgba(255,255,255,${flash*.55})`;c.fillRect(0,0,W,H);if(bolt){c.strokeStyle=`rgba(255,250,210,${flash})`;c.lineWidth=3;c.beginPath();bolt.forEach(([x,y],i)=>i?c.lineTo(x*W,y*H):c.moveTo(x*W,y*H));c.stroke()}}
+}
+
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,flash=0,bolt=null,worries=[];
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function strike(){flash=1;let x=.2+Math.random()*.6,y=.15;bolt=[[x,y]];while(y<.8){y+=.08+Math.random()*.08;x+=(Math.random()-.5)*.12;bolt.push([x,y])}}
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)T+=dt;
+  const s=view?data.days[view]:st;
+  if(s.thunder>0&&!still&&Math.random()<s.thunder*.0025)strike();
+  flash=Math.max(0,flash-dt*2.5);
+  sky(cx,W,H,s,T,flash);
+  if(!view)worries=worries.filter(w=>{w.x+=dt*(14+st.wind*40);if(w.x>W+80)w.x=-80;
+    if(w.gone){w.a-=dt*.45;cx.strokeStyle=`rgba(200,225,255,${w.a})`;cx.lineWidth=1.5;cx.beginPath();for(let i=0;i<14;i++){const yy=w.y+20+((T*300+i*37)%(H-w.y));cx.moveTo(w.x-40+i*6,yy);cx.lineTo(w.x-40+i*6,yy+10)}cx.stroke()}
+    cx.globalAlpha=Math.max(0,w.a);cloud(cx,w.x,w.y,Math.max(34,Math.min(W,H)*.1),'#f4f6fa');cx.fillStyle='#24303e';cx.font='600 14px "Noto Sans Kannada",sans-serif';cx.textAlign='center';cx.fillText(w.text,w.x,w.y+5,140);cx.globalAlpha=1;return w.a>0});
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+const MET=[['sun','ಬಿಸಿಲು','#f2b632'],['rain','ಮಳೆ','#4d9be6'],['wind','ಗಾಳಿ','#7fc2b5'],['thunder','ಗುಡುಗು','#7a6fd1'],['bow','ಮಳೆಬಿಲ್ಲು','#ff6b4a']];
+function ui(){const s=view?data.days[view]:st;
+  $('meters').innerHTML=MET.map(([k,l,c])=>{const v=k==='thunder'?s[k]/3:s[k];return `<div class="m"><span>${l}</span><i><b style="width:${Math.round(v*100)}%;background:${c}"></b></i><span>${k==='thunder'?s[k]:Math.round(v*100)+'%'}</span></div>`}).join('');
+  $('mood').textContent=moodOf(s);$('thunder').textContent='ಗುಡುಗು: '+st.thunder}
+
+let p=null,hold=null;
+const fig=$('fig');
+fig.addEventListener('pointerdown',e=>{if(view)return;fig.setPointerCapture(e.pointerId);p={x:e.clientX,y:e.clientY,t:Date.now(),sun:st.sun,wind:st.wind,ax:null};
+  hold=setTimeout(()=>{if(p&&!p.ax){p.ax='hold';hold=setInterval(()=>{st.bow=clamp(st.bow+.05);ui()},60)}},500)});
+fig.addEventListener('pointermove',e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(!p.ax&&Math.hypot(dx,dy)>8){p.ax=Math.abs(dy)>Math.abs(dx)?'y':'x';clearTimeout(hold)}
+  if(p.ax==='y')st.sun=clamp(p.sun-dy/H*1.3);else if(p.ax==='x')st.wind=clamp(p.wind+dx/W*1.3);ui()});
+const up=e=>{if(!p)return;clearTimeout(hold);clearInterval(hold);
+  if(!p.ax&&Date.now()-p.t<450){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const w=worries.find(w=>!w.gone&&Math.hypot(w.x-x,w.y-y)<60);
+    if(w){w.gone=true;data.released++;persist();renderRel()}else{st.rain=clamp(st.rain+.12)}ui()}
+  p=null};
+fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',()=>{clearTimeout(hold);clearInterval(hold);p=null});
+fig.addEventListener('contextmenu',e=>e.preventDefault());
+
+let ac=null;
+function rumble(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const len=ac.sampleRate*1.6,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3.2*Math.pow(1-i/len,2)}const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;s.buffer=b;s.connect(f).connect(ac.destination);s.start()}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
+$('thunder').onclick=()=>{if(view)back();st.thunder=(st.thunder+1)%4;if(st.thunder){strike();rumble()}ui()};
+$('reset').onclick=()=>{back();Object.assign(st,blank());worries=[];ui()};
+$('worryBtn').onclick=()=>{back();$('sheet').hidden=false;$('worryIn').value='';$('worryIn').focus()};
+$('worryX').onclick=()=>$('sheet').hidden=true;
+$('worryGo').onclick=()=>{const t=$('worryIn').value.trim();if(t)worries.push({text:t,x:-60,y:H*(.18+Math.random()*.25),a:1});$('sheet').hidden=true};
+$('worryIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('worryGo').click()});
+
+$('save').onclick=()=>{back();for(const k in data.days)if(data.days[k].sample)delete data.days[k];
+  data.days[todayK]={sun:st.sun,rain:st.rain,wind:st.wind,thunder:st.thunder,bow:st.bow,note:$('noteIn').value.trim(),ts:Date.now()};
+  persist();$('status').textContent='ಉಳಿಸಲಾಗಿದೆ — '+moodOf(st);renderAll()};
+
+function back(){if(!view)return;view=null;$('banner').hidden=true;document.querySelectorAll('.day.on').forEach(d=>d.classList.remove('on'));ui()}
+$('back').onclick=back;
+function show(k){view=k;const d=data.days[k],dt=kdate(k);$('bannerTxt').textContent=WD[dt.getDay()]+' '+fmt(dt)+(d.note?' · '+d.note:'');$('banner').hidden=false;
+  document.querySelectorAll('.day').forEach(b=>b.classList.toggle('on',b.dataset.k===k));ui()}
+
+function renderStrip(){const ks=Object.keys(data.days).sort().reverse(),el=$('strip');
+  $('sampleNote').hidden=!ks.some(k=>data.days[k].sample);
+  if(!ks.length){el.innerHTML='<p class="empty">ಇನ್ನೂ ಯಾವ ಆಕಾಶವೂ ಉಳಿದಿಲ್ಲ.</p>';return}
+  el.innerHTML=ks.map(k=>`<button class="day" data-k="${k}"><canvas></canvas><div><b></b><small></small></div></button>`).join('');
+  el.querySelectorAll('.day').forEach(b=>{const k=b.dataset.k,d=data.days[k],dt=kdate(k);
+    b.querySelector('b').textContent=(k===todayK?'ಇಂದು':fmt(dt))+' · '+WD[dt.getDay()].slice(0,3);
+    b.querySelector('small').textContent=d.note||moodOf(d);
+    const c=b.querySelector('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=132*r;c.height=96*r;const x=c.getContext('2d');x.scale(r,r);sky(x,132,96,d,fr(k.length+dt.getDate())*20,0);
+    b.onclick=()=>view===k?back():show(k)})}
+$('prev').onclick=()=>$('strip').scrollBy({left:-284,behavior:'smooth'});
+$('next').onclick=()=>$('strip').scrollBy({left:284,behavior:'smooth'});
+
+function renderFc(){const ks=Object.keys(data.days).sort(),el=$('fc');
+  if(ks.length<3){el.innerHTML='<p class="empty">ಮೂರು ದಿನಗಳ ಆಕಾಶ ಉಳಿಸಿದ ನಂತರ ನಿಮ್ಮ ಮನಸ್ಸಿನ ಮುನ್ಸೂಚನೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>';return}
+  const by=WD.map(()=>[]);ks.forEach(k=>by[kdate(k).getDay()].push(score(data.days[k])));
+  const av=by.map(a=>a.length?a.reduce((x,y)=>x+y)/a.length:null),has=av.map((v,i)=>[v,i]).filter(a=>a[0]!==null).sort((a,b)=>b[0]-a[0]);
+  const best=has[0][1],low=has[has.length-1][1];
+  const sc=ks.map(k=>score(data.days[k])),n=Math.min(3,Math.floor(sc.length/2)),rec=sc.slice(-n).reduce((a,b)=>a+b)/n,old=sc.slice(-2*n,-n).reduce((a,b)=>a+b)/n;
+  let streak=0;for(let i=sc.length-1;i>=0&&sc[i]>=.55;i--)streak++;
+  const tr=rec-old>.06?'ನಿಮ್ಮ ಆಕಾಶ ತಿಳಿಯಾಗುತ್ತಿದೆ. ಏನು ಸಹಾಯ ಮಾಡಿತು ಎಂದು ನೆನಪಿಡಿ.':old-rec>.06?'ಕೆಲವು ದಿನಗಳಿಂದ ಮೋಡ ದಟ್ಟವಾಗಿದೆ. ಯಾರೊಂದಿಗಾದರೂ ಮಾತನಾಡಿ, ಸ್ವಲ್ಪ ನಡೆಯಿರಿ.':'ನಿಮ್ಮ ಹವಾಮಾನ ಸ್ಥಿರವಾಗಿದೆ.';
+  const nx=WD[(new Date().getDay()+1)%7],nv=av[(new Date().getDay()+1)%7];
+  el.innerHTML=`<p class="big"></p><p class="note" id="fcx"></p>`+WD.map((w,i)=>`<div class="wk"><span>${w.slice(0,3)}</span><span>${av[i]===null?'<small class="note">—</small>':`<i style="display:block;width:${Math.max(6,Math.round(av[i]*100))}%"></i>`}</span></div>`).join('');
+  el.querySelector('.big').textContent=tr;
+  $('fcx').textContent=`ಹೆಚ್ಚು ಬಿಸಿಲು: ${WD[best]} · ಹೆಚ್ಚು ಮೋಡ: ${WD[low]}`+(streak>1?` · ${streak} ದಿನಗಳ ಬಿಸಿಲಿನ ಸರಣಿ`:'')+(nv!==null?` · ನಾಳೆ (${nx}) ಸಾಮಾನ್ಯವಾಗಿ ${nv>=.55?'ಬೆಳಕಿನ':'ಮೋಡದ'} ದಿನ`:'')}
+function renderRel(){$('released').textContent=data.released?`${data.released} ಚಿಂತೆಗಳು ಮಳೆಯಾಗಿ ಕರಗಿವೆ.`:'ಇನ್ನೂ ಯಾವ ಚಿಂತೆಯೂ ಕರಗಿಲ್ಲ.'}
+function renderAll(){renderStrip();renderFc();renderRel();ui()}
+
+$('copyBk').onclick=async()=>{const t=JSON.stringify(data);try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='ನಕಲಿಸಲಾಗಿದೆ'}catch(e){$('bkIn').value=t;$('bkIn').select();$('bkMsg').textContent='ಮೇಲಿನ ಪಠ್ಯವನ್ನು ನಕಲಿಸಿ'}};
+$('restore').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d.days!=='object')throw 0;
+  for(const k in d.days){if(!/^\d{4}-\d\d-\d\d$/.test(k))throw 0;const v=d.days[k];['sun','rain','wind','bow'].forEach(f=>v[f]=clamp(+v[f]||0));v.thunder=Math.max(0,Math.min(3,Math.round(+v.thunder||0)));v.note=String(v.note||'').slice(0,80)}
+  data={days:d.days,released:Math.max(0,+d.released||0)};persist();$('bkMsg').textContent='ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ';renderAll()}catch(e){$('bkMsg').textContent='ಈ ಪಠ್ಯ ಸರಿಯಾದ ಬ್ಯಾಕಪ್ ಅಲ್ಲ'}};
+
+renderAll();
+}
+</script>
+</body>
+</html>
