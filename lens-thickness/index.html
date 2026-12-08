@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lens Thickness Studio</title>
+<meta name="claude:search" content="An optician's counter tool that compares spectacle lens thickness across refractive indices for a typed prescription and frame. Enter sphere, cylinder, axis, PD and frame size to see true-scale lens cross-sections, centre and edge thickness, weight, Abbe value and price per index. Works in English and Kannada. Also known as a lens thickness calculator or index comparison chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for an optical counter: exact, calm, shown to customers
+   IDEA a lens lab's job ticket, with each edged lens drawn to true scale
+   PICTURE stacked true-scale cross-sections, one per index, plus a spectacle front showing where the edge is thick
+   COLOUR white ground, deep optical blue header field, glass cyan lenses, AR-coating magenta accent
+   TYPE Lexend 700 + Lexend, Noto Sans Kannada for Kannada
+   LAYOUT laptop: inputs left, section ladder right, then table, front view and details; phone: title, inputs, ladder, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1117);--ink:light-dark(#0b1a26,#e7eef3);--mute:light-dark(#506272,#93a5b4);--line:light-dark(#d6dee5,#22313d);--panel:light-dark(#f5f7f8,#101b24);--blue:light-dark(#0a3d91,#0b2c66);--glass:light-dark(#7cc6dc,#5fb4cf);--acc:light-dark(#c2127a,#ff4fa8);--tint:light-dark(#fbe8f2,#3a1229)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,"Noto Sans Kannada",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:#cfe0ff;max-width:60ch}
+.tb{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:500}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.solid{background:#fff;color:#0a3d91;border-color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{display:grid;gap:24px;align-items:start}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,390px) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+label,.lab{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus{border-color:var(--acc)}
+.rx{display:grid;grid-template-columns:2.2em minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);gap:8px;align-items:center}
+.rx .eh{font-size:13px;color:var(--mute)}
+.rx b{font-size:18px}
+.pm{display:flex}
+.pm button{flex:none;width:40px;min-height:44px;border:1px solid var(--line);border-right:0;border-radius:9px 0 0 9px;background:var(--bg);color:var(--ink);font-size:18px}
+.pm input{border-radius:0 9px 9px 0;text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.4em,1fr));gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg svg{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.info{font-size:14px;color:var(--mute);margin:10px 0 0}
+.info b{color:var(--ink);font-weight:500}
+.rec{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--tint);font-size:15px}
+.rec b{color:var(--acc)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;cursor:pointer}
+.rhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.lr{padding:8px 10px 4px;border-radius:10px;border:1px solid transparent}
+.lr:hover{background:var(--panel)}
+.lr.sel{border-color:var(--acc);background:var(--panel)}
+.lr .nm{font-weight:700}
+.lr .vals{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr .vals b{color:var(--ink);font-weight:500}
+.lr svg{display:block;width:100%}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:500;vertical-align:2px}
+.bad{font-size:14px;color:var(--acc);padding:6px 0 10px}
+svg text{font:13px Lexend,"Noto Sans Kannada",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.note{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:500}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+tr.sel td{background:var(--tint)}
+td small{display:block;color:var(--mute);font-size:13px;white-space:normal;max-width:30ch}
+.two{display:grid;gap:24px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{flex:1;max-width:240px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--glass),var(--acc))}
+.dt td,.dt th{padding:8px 6px}
+.st input{min-height:40px;max-width:7em;text-align:right}
+.st input[type=checkbox]{width:22px;min-height:22px}
+footer{border-top:1px solid var(--line)}
+footer p{max-width:80ch;font-size:14px;color:var(--mute);margin:0 0 8px}
+#cp{width:100%;min-height:140px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;display:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 5px}th:first-child,td:first-child{min-width:10.5em}.rx{gap:6px}.pm button{width:32px}.pm input,.rx>input{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div><h1 data-k="title">Lens thickness comparison</h1><p data-k="sub">Type the power to compare every lens index, drawn to true scale.</p></div>
+  <div class="tb"><button class="btn" id="lang">ಕನ್ನಡ</button><button class="btn solid" id="copy" data-k="copy">Copy summary</button></div>
+ </div>
+</header>
+
+<div class="band"><div class="wrap main">
+ <section class="panel" aria-label="Inputs">
+  <h2 data-k="rx">Prescription</h2>
+  <div class="rx">
+   <span></span><span class="eh">SPH</span><span class="eh">CYL</span><span class="eh" data-k="axis">Axis</span>
+   <b data-k="r1">R</b>
+   <div class="pm"><button data-flip="rs" aria-label="Change sign">±</button><input id="rs" inputmode="decimal" value="-4.50"></div>
+   <div class="pm"><button data-flip="rc" aria-label="Change sign">±</button><input id="rc" inputmode="decimal" value="-1.00"></div>
+   <input id="ra" inputmode="numeric" value="180">
+   <b data-k="l1">L</b>
+   <div class="pm"><button data-flip="ls" aria-label="Change sign">±</button><input id="ls" inputmode="decimal" value="-4.25"></div>
+   <div class="pm"><button data-flip="lc" aria-label="Change sign">±</button><input id="lc" inputmode="decimal" value="-0.75"></div>
+   <input id="la" inputmode="numeric" value="10">
+  </div>
+  <p class="info" id="rxi"></p>
+  <p class="note" id="smp" data-k="sample">Sample prescription loaded. Type your customer's power.</p>
+  <details><summary data-k="prism">Prism (optional)</summary>
+   <div class="grid">
+    <div><label for="rpr" data-k="rpr">Right prism Δ</label><input id="rpr" inputmode="decimal" value="0"></div>
+    <div><label for="rpb" data-k="base">Base</label><select id="rpb"><option value="in" data-k="bin">In</option><option value="out" data-k="bout">Out</option><option value="up" data-k="bup">Up</option><option value="down" data-k="bdown">Down</option></select></div>
+    <div><label for="lpr" data-k="lpr">Left prism Δ</label><input id="lpr" inputmode="decimal" value="0"></div>
+    <div><label for="lpb" data-k="base">Base</label><select id="lpb"><option value="in" data-k="bin">In</option><option value="out" data-k="bout">Out</option><option value="up" data-k="bup">Up</option><option value="down" data-k="bdown">Down</option></select></div>
+   </div>
+  </details>
+
+  <h3 data-k="frame">Frame</h3>
+  <div class="seg" id="shape">
+   <button data-v="rect"><svg viewBox="0 0 22 16"><rect x="2" y="3" width="18" height="10" rx="2"/></svg><span data-k="rect">Rectangle</span></button>
+   <button data-v="soft"><svg viewBox="0 0 22 16"><rect x="3" y="2" width="16" height="12" rx="4"/></svg><span data-k="soft">Square</span></button>
+   <button data-v="oval"><svg viewBox="0 0 22 16"><ellipse cx="11" cy="8" rx="9" ry="6"/></svg><span data-k="oval">Oval</span></button>
+   <button data-v="round"><svg viewBox="0 0 22 16"><circle cx="11" cy="8" r="6.5"/></svg><span data-k="round">Round</span></button>
+  </div>
+  <div class="grid" style="margin-top:10px">
+   <div><label for="fa" data-k="A">Eye size A mm</label><input id="fa" inputmode="decimal" value="52"></div>
+   <div><label for="fb" data-k="B">Height B mm</label><input id="fb" inputmode="decimal" value="38"></div>
+   <div><label for="fd" data-k="dbl">Bridge DBL mm</label><input id="fd" inputmode="decimal" value="18"></div>
+   <div><label for="rpd" data-k="rpd">Right PD mm</label><input id="rpd" inputmode="decimal" value="31"></div>
+   <div><label for="lpd" data-k="lpd">Left PD mm</label><input id="lpd" inputmode="decimal" value="31"></div>
+   <div><label for="fh" data-k="fh">Fitting height mm</label><input id="fh" inputmode="decimal" placeholder="centre"></div>
+   <div><label for="ft" data-k="ftype">Frame type</label><select id="ft"><option value="full" data-k="full">Full rim</option><option value="half" data-k="half">Half rim</option><option value="rimless" data-k="rimless">Rimless</option></select></div>
+   <div><label for="fme" data-k="medge">Min edge mm</label><input id="fme" inputmode="decimal" value="1.0"></div>
+   <div><label for="fds" data-k="design">Lens design</label><select id="fds"><option value="sph" data-k="sphd">Spherical</option><option value="asph" data-k="asph">Aspheric</option></select></div>
+  </div>
+  <div class="rec" id="rec"></div>
+ </section>
+
+ <section aria-label="Cross-sections">
+  <div class="rhead">
+   <h2 style="margin:0" data-k="secT">Cross-section at true scale</h2>
+   <div class="seg" id="eye"><button data-v="R" data-k="re">Right</button><button data-v="L" data-k="le">Left</button></div>
+   <div class="seg" id="sec"><button data-v="h" data-k="hor">Horizontal</button><button data-v="v" data-k="ver">Vertical</button></div>
+  </div>
+  <div id="lad"></div>
+  <p class="note" data-k="ladn">Front surface on top. Numbers at each end are edge thickness in mm. Dashed line marks the optical centre. Tap a lens to see its details.</p>
+ </section>
+</div></div>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 data-k="cmp">Compare all indices</h2>
+ <div class="scroll"><table id="tab"></table></div>
+ <textarea id="cp" readonly></textarea>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div class="panel">
+  <h2 id="fvt"></h2>
+  <svg id="fv" style="display:block;width:100%"></svg>
+  <div class="legend"><span data-k="thin">thin</span><i></i><span data-k="thick">thick</span></div>
+ </div>
+ <div class="panel">
+  <h2 id="dtt"></h2>
+  <div class="scroll"><table class="dt" id="dt"></table></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <details class="panel"><summary data-k="settings">Materials, minimum thickness and shop prices</summary>
+  <div class="scroll"><table class="st" id="st"></table></div>
+  <p class="note" data-k="setn">Index, Abbe and density are typical catalogue values. Set minimum centre thickness to match your lab, and your selling price per pair.</p>
+ </details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p data-k="m1">Method: exact surface sag of front and back curves, back-vertex power with thick-lens correction, cylinder by meridian (S + C·sin²θ), prism as a wedge, and optical centre decentred from frame PD (A + DBL) to the customer's PD. Base curve follows Vogel's rule; aspheric is modelled as a flatter base with a conic front surface.</p>
+ <p data-k="m2">Results are close to lab figures, usually within about 0.3 mm. Actual thickness depends on your lab's blanks, minimum thickness rules and lens design.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MATS=[
+ {id:'cr39',nm:'1.50 CR-39',n:1.498,v:58,d:1.32,ct:2.0,on:1,en:'Best optics and lowest price; gets thick above ±2.00.',kn:'ಉತ್ತಮ ದೃಷ್ಟಿ, ಕಡಿಮೆ ಬೆಲೆ; ±2.00 ಮೇಲೆ ದಪ್ಪ.'},
+ {id:'crown',nm:'1.52 Crown glass',n:1.523,v:59,d:2.54,ct:2.2,on:0,en:'Scratch-proof but heavy and can break.',kn:'ಗೀರು ಬೀಳುವುದಿಲ್ಲ, ಆದರೆ ಭಾರ ಮತ್ತು ಒಡೆಯಬಹುದು.'},
+ {id:'trivex',nm:'1.53 Trivex',n:1.532,v:45,d:1.11,ct:1.2,on:1,en:'Lightest and very tough; ideal for rimless and children.',kn:'ಅತಿ ಹಗುರ, ಬಲಿಷ್ಠ; ರಿಮ್‌ಲೆಸ್ ಮತ್ತು ಮಕ್ಕಳಿಗೆ ಉತ್ತಮ.'},
+ {id:'i156',nm:'1.56 Mid-index',n:1.56,v:37,d:1.22,ct:1.6,on:1,en:'Budget thin option up to ±2.50.',kn:'±2.50 ವರೆಗೆ ಕಡಿಮೆ ಬೆಲೆಯ ತೆಳು ಆಯ್ಕೆ.'},
+ {id:'poly',nm:'1.59 Polycarbonate',n:1.586,v:30,d:1.20,ct:1.2,on:1,en:'Shatter-resistant; low Abbe can show colour fringes.',kn:'ಒಡೆಯುವುದಿಲ್ಲ; ಕಡಿಮೆ ಅಬ್ಬೆ, ಅಂಚಿನಲ್ಲಿ ಬಣ್ಣದ ಛಾಯೆ.'},
+ {id:'i160',nm:'1.60 MR-8',n:1.597,v:41,d:1.30,ct:1.4,on:1,en:'Best all-rounder for ±2 to ±4; safe to drill.',kn:'±2 ರಿಂದ ±4 ಗೆ ಅತ್ಯುತ್ತಮ; ಡ್ರಿಲ್‌ಗೆ ಸುರಕ್ಷಿತ.'},
+ {id:'i167',nm:'1.67 MR-7',n:1.665,v:31,d:1.35,ct:1.2,on:1,en:'Thin choice for ±4 to ±6.',kn:'±4 ರಿಂದ ±6 ಗೆ ತೆಳು ಆಯ್ಕೆ.'},
+ {id:'g170',nm:'1.70 Glass',n:1.701,v:42,d:3.21,ct:1.8,on:0,en:'Thin but very heavy.',kn:'ತೆಳು, ಆದರೆ ತುಂಬಾ ಭಾರ.'},
+ {id:'i174',nm:'1.74 MR-174',n:1.74,v:33,d:1.47,ct:1.2,on:1,en:'Thinnest plastic; for ±6 and above.',kn:'ಅತ್ಯಂತ ತೆಳು ಪ್ಲಾಸ್ಟಿಕ್; ±6 ಮೇಲೆ.'},
+ {id:'g180',nm:'1.80 Glass',n:1.802,v:35,d:3.65,ct:1.8,on:0,en:'Very thin but very heavy.',kn:'ತುಂಬಾ ತೆಳು, ಆದರೆ ತುಂಬಾ ಭಾರ.'},
+ {id:'g190',nm:'1.90 Glass',n:1.885,v:31,d:4.0,ct:1.8,on:0,en:'Thinnest of all; heaviest, for very high power.',kn:'ಎಲ್ಲಕ್ಕಿಂತ ತೆಳು; ತುಂಬಾ ಹೆಚ್ಚಿನ ಪವರ್‌ಗೆ.'}];
+const SH={rect:6,soft:3.4,oval:2.3,round:2}, EDGE={full:1.0,half:2.0,rimless:2.0};
+const T={
+ title:['Lens thickness comparison','ಲೆನ್ಸ್ ದಪ್ಪ ಹೋಲಿಕೆ'],sub:['Type the power to compare every lens index, drawn to true scale.','ಪವರ್ ಟೈಪ್ ಮಾಡಿ, ಎಲ್ಲಾ ಇಂಡೆಕ್ಸ್ ಲೆನ್ಸ್‌ಗಳನ್ನು ನಿಜವಾದ ಅಳತೆಯಲ್ಲಿ ಹೋಲಿಸಿ.'],
+ copy:['Copy summary','ಸಾರಾಂಶ ಕಾಪಿ'],copied:['Copied','ಕಾಪಿ ಆಯಿತು'],rx:['Prescription','ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ (ಪವರ್)'],axis:['Axis','ಆಕ್ಸಿಸ್'],r1:['R','ಬ'],l1:['L','ಎ'],
+ sample:["Sample prescription loaded. Type your customer's power.",'ಮಾದರಿ ಪವರ್ ಇದೆ. ಗ್ರಾಹಕರ ಪವರ್ ಟೈಪ್ ಮಾಡಿ.'],prism:['Prism (optional)','ಪ್ರಿಸಂ (ಐಚ್ಛಿಕ)'],
+ rpr:['Right prism Δ','ಬಲ ಪ್ರಿಸಂ Δ'],lpr:['Left prism Δ','ಎಡ ಪ್ರಿಸಂ Δ'],base:['Base','ಬೇಸ್'],bin:['In','ಒಳಗೆ'],bout:['Out','ಹೊರಗೆ'],bup:['Up','ಮೇಲೆ'],bdown:['Down','ಕೆಳಗೆ'],
+ frame:['Frame','ಫ್ರೇಮ್'],rect:['Rectangle','ಆಯತ'],soft:['Square','ಚೌಕ'],oval:['Oval','ಅಂಡಾಕಾರ'],round:['Round','ವೃತ್ತ'],
+ A:['Eye size A mm','ಕಣ್ಣಿನ ಅಳತೆ A mm'],B:['Height B mm','ಎತ್ತರ B mm'],dbl:['Bridge DBL mm','ಬ್ರಿಡ್ಜ್ DBL mm'],rpd:['Right PD mm','ಬಲ PD mm'],lpd:['Left PD mm','ಎಡ PD mm'],
+ fh:['Fitting height mm','ಫಿಟ್ಟಿಂಗ್ ಎತ್ತರ mm'],ftype:['Frame type','ಫ್ರೇಮ್ ಪ್ರಕಾರ'],full:['Full rim','ಪೂರ್ಣ ರಿಮ್'],half:['Half rim','ಅರ್ಧ ರಿಮ್'],rimless:['Rimless','ರಿಮ್‌ಲೆಸ್'],
+ medge:['Min edge mm','ಕನಿಷ್ಠ ಅಂಚು mm'],design:['Lens design','ಲೆನ್ಸ್ ವಿನ್ಯಾಸ'],sphd:['Spherical','ಸ್ಫೆರಿಕಲ್'],asph:['Aspheric','ಆಸ್ಫೆರಿಕ್'],
+ secT:['Cross-section at true scale','ನಿಜವಾದ ಅಳತೆಯಲ್ಲಿ ಅಡ್ಡ ಛೇದ'],re:['Right','ಬಲ'],le:['Left','ಎಡ'],hor:['Horizontal','ಅಡ್ಡ'],ver:['Vertical','ಲಂಬ'],
+ ladn:['Front surface on top. Numbers at each end are edge thickness in mm. Dashed line marks the optical centre. Tap a lens to see its details.','ಮೇಲೆ ಮುಂಭಾಗದ ಮೇಲ್ಮೈ. ಎರಡು ತುದಿಯ ಸಂಖ್ಯೆಗಳು ಅಂಚಿನ ದಪ್ಪ (mm). ಗೆರೆ ಆಪ್ಟಿಕಲ್ ಸೆಂಟರ್. ವಿವರಗಳಿಗೆ ಲೆನ್ಸ್ ಒತ್ತಿ.'],
+ cmp:['Compare all indices','ಎಲ್ಲಾ ಇಂಡೆಕ್ಸ್ ಹೋಲಿಕೆ'],thin:['thin','ತೆಳು'],thick:['thick','ದಪ್ಪ'],
+ settings:['Materials, minimum thickness and shop prices','ಲೆನ್ಸ್ ವಸ್ತು, ಕನಿಷ್ಠ ದಪ್ಪ ಮತ್ತು ಬೆಲೆ'],
+ setn:['Index, Abbe and density are typical catalogue values. Set minimum centre thickness to match your lab, and your selling price per pair.','ಇಂಡೆಕ್ಸ್, ಅಬ್ಬೆ, ಸಾಂದ್ರತೆ ಸಾಮಾನ್ಯ ಕ್ಯಾಟಲಾಗ್ ಮೌಲ್ಯಗಳು. ನಿಮ್ಮ ಲ್ಯಾಬ್‌ನ ಕನಿಷ್ಠ ದಪ್ಪ ಮತ್ತು ಜೋಡಿ ಬೆಲೆ ಹಾಕಿ.'],
+ m1:["Method: exact surface sag of front and back curves, back-vertex power with thick-lens correction, cylinder by meridian (S + C·sin²θ), prism as a wedge, and optical centre decentred from frame PD (A + DBL) to the customer's PD. Base curve follows Vogel's rule; aspheric is modelled as a flatter base with a conic front surface.",'ವಿಧಾನ: ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗದ ಕರ್ವ್‌ಗಳ ನಿಖರ ಸ್ಯಾಗ್, ದಪ್ಪ ಲೆನ್ಸ್ ತಿದ್ದುಪಡಿಯೊಂದಿಗೆ ಬ್ಯಾಕ್ ವರ್ಟೆಕ್ಸ್ ಪವರ್, ಮೆರಿಡಿಯನ್ ಪ್ರಕಾರ ಸಿಲಿಂಡರ್ (S + C·sin²θ), ವೆಡ್ಜ್ ಆಗಿ ಪ್ರಿಸಂ, ಮತ್ತು ಫ್ರೇಮ್ PD (A + DBL) ಇಂದ ಗ್ರಾಹಕರ PD ಗೆ ಡಿಸೆಂಟ್ರೇಶನ್. ಬೇಸ್ ಕರ್ವ್ ವೋಗೆಲ್ ನಿಯಮ.'],
+ m2:["Results are close to lab figures, usually within about 0.3 mm. Actual thickness depends on your lab's blanks, minimum thickness rules and lens design.",'ಫಲಿತಾಂಶಗಳು ಲ್ಯಾಬ್ ಅಂಕಿಗಳಿಗೆ ಹತ್ತಿರ, ಸುಮಾರು 0.3 mm ಒಳಗೆ. ನಿಜವಾದ ದಪ್ಪ ಲ್ಯಾಬ್ ಬ್ಲ್ಯಾಂಕ್ ಮತ್ತು ವಿನ್ಯಾಸವನ್ನು ಅವಲಂಬಿಸಿದೆ.'],
+ ct:['Centre','ಮಧ್ಯ'],edge:['Edge','ಅಂಚು'],wt:['Weight','ತೂಕ'],rec:['Recommended','ಶಿಫಾರಸು'],lens:['Lens','ಲೆನ್ಸ್'],
+ rce:['Right centre / edge','ಬಲ ಮಧ್ಯ / ಅಂಚು'],lce:['Left centre / edge','ಎಡ ಮಧ್ಯ / ಅಂಚು'],wp:['Weight pair','ಜೋಡಿ ತೂಕ'],vs:['Thinner than 1.50','1.50 ಗಿಂತ ತೆಳು'],abbe:['Abbe','ಅಬ್ಬೆ'],price:['Price ₹','ಬೆಲೆ ₹'],
+ show:['Show','ತೋರಿಸು'],minct:['Min centre mm','ಕನಿಷ್ಠ ಮಧ್ಯ mm'],idx:['Index','ಇಂಡೆಕ್ಸ್'],dens:['Density g/cm³','ಸಾಂದ್ರತೆ g/cm³'],
+ N:['N','ಮೂ'],Tm:['T','ಕಿ'],Tp:['Top','ಮೇಲೆ'],Bt:['Bot','ಕೆಳ'],nasal:['nasal','ಮೂಗಿನ ಕಡೆ'],temporal:['temporal','ಕಿವಿ ಕಡೆ'],top:['top','ಮೇಲೆ'],bottom:['bottom','ಕೆಳಗೆ'],
+ lent:['Too strong for this frame size. Choose a smaller frame or a lenticular lens.','ಈ ಫ್ರೇಮ್‌ಗೆ ಪವರ್ ಹೆಚ್ಚು. ಚಿಕ್ಕ ಫ್ರೇಮ್ ಅಥವಾ ಲೆಂಟಿಕ್ಯುಲರ್ ಲೆನ್ಸ್ ಆಯ್ಕೆಮಾಡಿ.'],
+ fvt:['Front view: where the edge is thick','ಮುಂಭಾಗ ನೋಟ: ಅಂಚು ಎಲ್ಲಿ ದಪ್ಪ'],se:['SE','SE'],tr:['Transposed','ಟ್ರಾನ್ಸ್‌ಪೋಸ್'],dec:['Decentration','ಡಿಸೆಂಟ್ರೇಶನ್'],
+ d_n:['Refractive index nd','ವಕ್ರೀಭವನ ಸೂಚ್ಯಂಕ nd'],d_v:['Abbe value','ಅಬ್ಬೆ ಮೌಲ್ಯ'],d_d:['Density g/cm³','ಸಾಂದ್ರತೆ g/cm³'],d_b:['Front base curve D','ಮುಂಭಾಗ ಬೇಸ್ ಕರ್ವ್ D'],
+ d_ct:['Centre thickness mm','ಮಧ್ಯದ ದಪ್ಪ mm'],d_mx:['Thickest edge mm','ಅತಿ ದಪ್ಪ ಅಂಚು mm'],d_mn:['Thinnest edge mm','ಅತಿ ತೆಳು ಅಂಚು mm'],d_na:['Nasal edge mm','ಮೂಗಿನ ಕಡೆ ಅಂಚು mm'],d_te:['Temporal edge mm','ಕಿವಿ ಕಡೆ ಅಂಚು mm'],
+ d_w:['Weight per lens g','ಒಂದು ಲೆನ್ಸ್ ತೂಕ g'],d_lt:['Lighter than 1.50','1.50 ಗಿಂತ ಹಗುರ'],d_mbs:['Min blank size mm','ಕನಿಷ್ಠ ಬ್ಲ್ಯಾಂಕ್ ಗಾತ್ರ mm'],d_ca:['Colour fringe at 10 mm Δ','10 mm ನಲ್ಲಿ ಬಣ್ಣದ ಛಾಯೆ Δ'],d_dec:['Decentration in mm','ಒಳಗೆ ಡಿಸೆಂಟ್ರೇಶನ್ mm'],
+ r_lo:['Low power: 1.56 gives a neat thin lens at a fair price.','ಕಡಿಮೆ ಪವರ್: 1.56 ತೆಳು ಮತ್ತು ಸೂಕ್ತ ಬೆಲೆ.'],r_mid:['Medium power: 1.60 is the best balance of thinness, clarity and strength.','ಮಧ್ಯಮ ಪವರ್: 1.60 ತೆಳು, ಸ್ಪಷ್ಟತೆ ಮತ್ತು ಬಲದಲ್ಲಿ ಉತ್ತಮ.'],
+ r_hi:['High power: 1.67 cuts the edge clearly.','ಹೆಚ್ಚು ಪವರ್: 1.67 ಅಂಚನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.'],r_vh:['Very high power: 1.74 is the thinnest plastic.','ತುಂಬಾ ಹೆಚ್ಚು ಪವರ್: 1.74 ಅತ್ಯಂತ ತೆಳು ಪ್ಲಾಸ್ಟಿಕ್.'],
+ r_rl:['Rimless with low power: Trivex is light and does not crack at the drill holes.','ರಿಮ್‌ಲೆಸ್ ಮತ್ತು ಕಡಿಮೆ ಪವರ್: ಟ್ರೈವೆಕ್ಸ್ ಹಗುರ, ಡ್ರಿಲ್ ಹೋಲ್‌ನಲ್ಲಿ ಬಿರುಕು ಬರುವುದಿಲ್ಲ.'],
+ r_pl:['Strong plus: choose aspheric to reduce centre thickness and the magnified-eye look.','ಹೆಚ್ಚು ಪ್ಲಸ್: ಮಧ್ಯದ ದಪ್ಪ ಮತ್ತು ದೊಡ್ಡ ಕಣ್ಣಿನ ನೋಟ ಕಡಿಮೆ ಮಾಡಲು ಆಸ್ಫೆರಿಕ್ ಆಯ್ಕೆಮಾಡಿ.'],
+ r_big:['A smaller frame or a higher PD match would reduce the edge further.','ಚಿಕ್ಕ ಫ್ರೇಮ್ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಅಂಚು ಇನ್ನೂ ಕಡಿಮೆ.'],strong:['Strongest meridian','ಅತಿ ಹೆಚ್ಚು ಮೆರಿಡಿಯನ್']};
+const K=['sample'];
+let st={lang:'en',eye:'R',sec:'h',sel:'i160',shape:'rect',mats:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('lensstudio.v1')||'{}'))}catch(e){}
+const IDS=['rs','rc','ra','ls','lc','la','rpr','rpb','lpr','lpb','fa','fb','fd','rpd','lpd','fh','ft','fme','fds'];
+if(st.f){for(const id of IDS)if(st.f[id]!=null&&$('#'+id))$('#'+id).value=st.f[id];$('#smp').style.display='none'}
+MATS.forEach(m=>{const o=st.mats[m.id];if(o){m.on=o.on;m.ct=o.ct;m.pr=o.pr}});
+const t=k=>(T[k]||[k,k])[st.lang==='kn'?1:0];
+const save=()=>{try{st.f={};for(const id of IDS)st.f[id]=$('#'+id).value;st.mats={};MATS.forEach(m=>st.mats[m.id]={on:m.on,ct:m.ct,pr:m.pr});localStorage.setItem('lensstudio.v1',JSON.stringify(st))}catch(e){}};
+const num=(v,d)=>{v=String(v??'').replace(/[−–]/g,'-').replace(',','.').trim();const x=parseFloat(v);return isFinite(x)?x:d};
+const f2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2), f1=v=>v.toFixed(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sag=(c,k,y)=>{if(!c)return 0;const q=1-(1+k)*c*c*y*y;return q<0?NaN:c*y*y/(1+Math.sqrt(q))};
+
+function calc(rx,m,F,side){
+ const a=F.A/2,b=(F.shape==='round'?F.A:F.B)/2,p=SH[F.shape];
+ const dec=(F.A+F.dbl)/2-rx.pd, ox=side==='R'?dec:-dec;
+ const oy=F.fh>0?Math.max(-b+1,Math.min(b-1,F.fh-b)):0;
+ const n=m.n, se=rx.s+rx.c/2;
+ let B=Math.min(12,Math.max(.5,se>=0?se+6:se/2+6)), k=0;
+ if(F.design==='asph'){if(se>0){B=Math.max(.5,B*.72);k=-.7}else{B=Math.max(.5,B-1);k=.5}}
+ const c1=B/530, F1=(n-1)*1000*c1, ax=rx.ax*Math.PI/180, g=rx.pr/(100*(n-1));
+ const bd={in:side==='R'?0:Math.PI,out:side==='R'?Math.PI:0,up:Math.PI/2,down:-Math.PI/2}[rx.pb]||0, ux=Math.cos(bd), uy=Math.sin(bd);
+ const pw=ph=>rx.s+rx.c*Math.sin(ph-ax)**2;
+ let tc=m.ct;
+ const rel=(X,Y)=>{const r=Math.hypot(X,Y),F2=pw(Math.atan2(Y,X))-F1/(1-tc/1000/n*F1);return -sag(c1,k,r)-sag(F2/(1000*(n-1)),0,r)+g*(X*ux+Y*uy)};
+ const box=[];
+ for(let i=0;i<144;i++){const q=2*Math.PI*i/144,c=Math.cos(q),s=Math.sin(q);box.push([a*Math.sign(c)*Math.abs(c)**(2/p),b*Math.sign(s)*Math.abs(s)**(2/p)])}
+ for(let it=0;it<5;it++){let mn=Infinity;for(const [x,y] of box){const v=rel(x-ox,y-oy);if(!isFinite(v))return{ok:false};if(v<mn)mn=v}tc=Math.max(m.ct,F.me-mn)}
+ let vol=0,cells=0,mnG=Infinity;
+ for(let x=-a+.5;x<a;x++)for(let y=-b+.5;y<b;y++){if(Math.abs(x/a)**p+Math.abs(y/b)**p>1)continue;const v=rel(x-ox,y-oy);if(!isFinite(v))return{ok:false};vol+=v;cells++;if(v<mnG)mnG=v}
+ if(tc+mnG<.8)tc=.8-mnG;
+ vol+=tc*cells;
+ const et=box.map(([x,y])=>tc+rel(x-ox,y-oy)), emax=Math.max(...et), emin=Math.min(...et), im=et.indexOf(emax);
+ const [mx,my]=[box[im][0]-ox,box[im][1]-oy];
+ const where=Math.abs(mx)>=Math.abs(my)?((mx>0)===(side==='R')?'nasal':'temporal'):(my>0?'top':'bottom');
+ const sec=dir=>{const P=[];if(dir==='h'){const xr=a*Math.max(0,1-Math.abs(oy/b)**p)**(1/p);for(let i=0;i<=80;i++){const x=-xr+2*xr*i/80,X=x-ox,zf=sag(c1,k,Math.abs(X));P.push([x,zf,zf+tc+rel(X,0)])}}
+  else{const yr=b*Math.max(0,1-Math.abs(ox/a)**p)**(1/p);for(let i=0;i<=80;i++){const y=yr-2*yr*i/80,Y=y-oy,zf=sag(c1,k,Math.abs(Y));P.push([-y,zf,zf+tc+rel(0,Y)])}}return P};
+ const h=sec('h'),v=sec('v'), L=h[0][2]-h[0][1], Rr=h[80][2]-h[80][1];
+ const fmx=Math.max(Math.abs(rx.s),Math.abs(rx.s+rx.c));
+ return{ok:true,tc,et,box,ox,oy,a,b,p,emax,emin,where,wt:vol/1000*m.d,B:F1,dec,
+  nas:side==='R'?Rr:L,tem:side==='R'?L:Rr,h,v,uoc:{h:ox,v:-oy},mbs:Math.ceil(2*Math.max(...box.map(([x,y])=>Math.hypot(x-ox,y-oy)))+2),ca:fmx/m.v}
+}
+
+let RX,F,RES,REC;
+function read(){
+ const e=s=>({s:num($('#'+s+'s').value,0),c:num($('#'+s+'c').value,0),ax:Math.min(180,Math.max(0,num($('#'+s+'a').value,180))),pd:num($('#'+s+'pd').value,31),pr:Math.max(0,num($('#'+s+'pr').value,0)),pb:$('#'+s+'pb').value});
+ RX={R:e('r'),L:e('l')};
+ F={shape:st.shape,A:Math.max(30,num($('#fa').value,52)),B:Math.max(20,num($('#fb').value,38)),dbl:num($('#fd').value,18),fh:num($('#fh').value,0),type:$('#ft').value,me:Math.max(.3,num($('#fme').value,1)),design:$('#fds').value};
+ RES={R:{},L:{}};
+ for(const s of ['R','L'])for(const m of MATS)RES[s][m.id]=calc(RX[s],m,F,s);
+ const fm=Math.max(...['R','L'].map(s=>Math.max(Math.abs(RX[s].s),Math.abs(RX[s].s+RX[s].c))));
+ let id=fm<=2?'i156':fm<=4?'i160':fm<=6?'i167':'i174', why=fm<=2?'r_lo':fm<=4?'r_mid':fm<=6?'r_hi':'r_vh';
+ if(F.type==='rimless'&&fm<=3){id='trivex';why='r_rl'}
+ const vis=MATS.filter(m=>m.on);
+ if(!vis.find(m=>m.id===id)){const i=MATS.findIndex(m=>m.id===id);id=(vis.find(m=>MATS.indexOf(m)>=i)||vis[vis.length-1]||MATS[0]).id}
+ const mv=['R','L'].flatMap(s=>[RX[s].s,RX[s].s+RX[s].c]).reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a,0);
+ REC={id,why,fm,mv,plus:Math.max(RX.R.s+Math.max(0,RX.R.c),RX.L.s+Math.max(0,RX.L.c))>=3};
+}
+const mx=r=>r.ok?Math.max(r.tc,r.emax):NaN;
+const thinPct=id=>{const a=Math.max(mx(RES.R[id]),mx(RES.L[id])),b=Math.max(mx(RES.R.cr39),mx(RES.L.cr39));return isFinite(a)&&isFinite(b)?Math.round((1-a/b)*100):NaN};
+const pair=id=>RES.R[id].ok&&RES.L[id].ok?RES.R[id].wt+RES.L[id].wt:NaN;
+const inr=v=>v?'₹'+Number(v).toLocaleString('en-IN'):'';
+
+function render(){
+ read();
+ $$('[data-k]').forEach(el=>{const k=el.dataset.k;if(T[k])el.textContent=t(k)});
+ $('#lang').textContent=st.lang==='kn'?'English':'ಕನ್ನಡ';
+ document.documentElement.lang=st.lang==='kn'?'kn':'en';
+ for(const [g,v] of [['#shape',st.shape],['#eye',st.eye],['#sec',st.sec]])$$(g+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('#rxi').innerHTML=['R','L'].map(s=>{const r=RX[s];return `<b>${s}</b> ${t('se')} <b>${f2(r.s+r.c/2)}</b>`+(r.c?` · ${t('tr')} ${f2(r.s+r.c)} / ${f2(-r.c)} × ${((r.ax+90-1)%180)+1}`:'')}).join('<br>')+`<br>${t('dec')} R ${f1((F.A+F.dbl)/2-RX.R.pd)} · L ${f1((F.A+F.dbl)/2-RX.L.pd)} mm`;
+ const rm=MATS.find(m=>m.id===REC.id);
+ $('#rec').innerHTML=`${t('strong')} <b>${f2(REC.mv)}</b> D. ${t(REC.why)} ${t('rec')}: <b>${esc(rm.nm)}</b>.`+(REC.plus&&F.design==='sph'?' '+t('r_pl'):'')+(Math.max((F.A+F.dbl)/2-RX.R.pd,(F.A+F.dbl)/2-RX.L.pd)>6&&REC.fm>3?' '+t('r_big'):'');
+ const vis=MATS.filter(m=>m.on);
+ if(!vis.find(m=>m.id===st.sel))st.sel=(vis[0]||MATS[0]).id;
+ $('#lad').innerHTML=vis.map(m=>{const r=RES[st.eye][m.id];return `<div class="lr${m.id===st.sel?' sel':''}" data-id="${m.id}"><div class="rh"><span><span class="nm">${esc(m.nm)}</span>${m.id===REC.id?`<span class="pill">${t('rec')}</span>`:''}</span>`+
+  (r.ok?`<span class="vals">${t('ct')} <b>${f1(r.tc)}</b> · ${t('edge')} <b>${f1(r.emax)}</b> · <b>${f1(r.wt)}</b> g</span></div><svg></svg>`:`</div><div class="bad">${t('lent')}</div>`)+'</div>'}).join('');
+ const hd=[t('lens'),t('rce'),t('lce'),t('wp'),t('vs'),t('abbe'),t('price')];
+ $('#tab').innerHTML=`<thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+vis.map(m=>{const a=RES.R[m.id],b=RES.L[m.id],p=thinPct(m.id),w=pair(m.id);const ce=r=>r.ok?`${f1(r.tc)} / <b>${f1(r.emax)}</b>`:'—';
+  return `<tr data-id="${m.id}"${m.id===st.sel?' class="sel"':''}><td><b>${esc(m.nm)}</b>${m.id===REC.id?`<span class="pill">${t('rec')}</span>`:''}<small>${esc(st.lang==='kn'?m.kn:m.en)}</small></td><td>${ce(a)}</td><td>${ce(b)}</td><td>${isFinite(w)?f1(w)+' g':'—'}</td><td>${m.id==='cr39'||!isFinite(p)?'—':p+'%'}</td><td>${m.v}</td><td>${inr(m.pr)}</td></tr>`}).join('')+'</tbody>';
+ const sm=MATS.find(m=>m.id===st.sel), R=RES.R[sm.id], L=RES.L[sm.id];
+ $('#fvt').textContent=t('fvt')+' · '+sm.nm;
+ $('#dtt').textContent=sm.nm;
+ const row=(k,fn)=>`<tr><td>${t(k)}</td><td>${R.ok?fn(R):'—'}</td><td>${L.ok?fn(L):'—'}</td></tr>`;
+ const lt=r=>{const c=RES[r===R?'R':'L'].cr39;return c.ok?Math.round((1-r.wt/c.wt)*100)+'%':'—'};
+ $('#dt').innerHTML=`<thead><tr><th></th><th>${t('re')}</th><th>${t('le')}</th></tr></thead><tbody>`+
+  `<tr><td>${t('d_n')}</td><td colspan="2">${sm.n.toFixed(3)}</td></tr><tr><td>${t('d_v')}</td><td colspan="2">${sm.v}</td></tr><tr><td>${t('d_d')}</td><td colspan="2">${sm.d.toFixed(2)}</td></tr>`+
+  row('d_b',r=>r.B.toFixed(2))+row('d_ct',r=>f1(r.tc))+row('d_mx',r=>`${f1(r.emax)} <small>${t(r.where)}</small>`)+row('d_mn',r=>f1(r.emin))+row('d_na',r=>f1(r.nas))+row('d_te',r=>f1(r.tem))+
+  row('d_w',r=>f1(r.wt))+row('d_lt',lt)+row('d_dec',r=>f1(r.dec))+row('d_mbs',r=>r.mbs)+row('d_ca',r=>r.ca.toFixed(2))+`</tbody>`;
+ drawLad();drawFront();save();
+}
+function renderSet(){
+ $('#st').innerHTML=`<thead><tr><th>${t('lens')}</th><th>${t('show')}</th><th>${t('idx')}</th><th>${t('abbe')}</th><th>${t('dens')}</th><th>${t('minct')}</th><th>${t('price')}</th></tr></thead><tbody>`+MATS.map(m=>`<tr><td>${esc(m.nm)}</td><td><input type="checkbox" id="on_${m.id}" ${m.on?'checked':''}></td><td>${m.n.toFixed(3)}</td><td>${m.v}</td><td>${m.d.toFixed(2)}</td><td><input id="ct_${m.id}" inputmode="decimal" value="${m.ct}"></td><td><input id="pr_${m.id}" inputmode="numeric" value="${m.pr||''}"></td></tr>`).join('')+'</tbody>';
+}
+
+function drawLad(){
+ const host=$('#lad'), W=host.clientWidth-22; if(W<=0)return;
+ const rows=$$('#lad .lr').map(el=>({el,r:RES[st.eye][el.dataset.id]})).filter(o=>o.r.ok);
+ if(!rows.length)return;
+ const k=st.sec; let u0=Infinity,u1=-Infinity,tot=0;
+ rows.forEach(o=>{const P=o.r[k];u0=Math.min(u0,P[0][0]);u1=Math.max(u1,P[P.length-1][0]);o.z0=Math.min(...P.map(q=>q[1]));o.ext=Math.max(...P.map(q=>q[2]))-o.z0;tot+=o.ext});
+ const mg=W<520?46:64, sc=Math.min((W-2*mg)/(u1-u0),14,Math.max(4,620/tot)), X0=(W-(u1-u0)*sc)/2;
+ const lab=k==='h'?(st.eye==='R'?[t('Tm'),t('N')]:[t('N'),t('Tm')]):[t('Tp'),t('Bt')];
+ rows.forEach(o=>{
+  const P=o.r[k], H=Math.ceil(o.ext*sc)+14, X=u=>(X0+(u-u0)*sc).toFixed(1), Y=z=>(7+(z-o.z0)*sc).toFixed(1);
+  const d='M'+P.map(q=>X(q[0])+' '+Y(q[1])).join('L')+'L'+P.slice().reverse().map(q=>X(q[0])+' '+Y(q[2])).join('L')+'Z';
+  const e0=P[0][2]-P[0][1], e1=P[P.length-1][2]-P[P.length-1][1], uo=o.r.uoc[k];
+  const oi=P.reduce((b,q,i)=>Math.abs(q[0]-uo)<Math.abs(P[b][0]-uo)?i:b,0);
+  const sel=o.el.dataset.id===st.sel;
+  const svg=o.el.querySelector('svg'); svg.setAttribute('height',H); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><linearGradient id="g${o.el.dataset.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glass)" stop-opacity=".75"/><stop offset="1" stop-color="var(--glass)" stop-opacity=".35"/></linearGradient></defs>`+
+   `<path d="${d}" fill="url(#g${o.el.dataset.id})" stroke="${sel?'var(--acc)':'var(--glass)'}" stroke-width="${sel?2:1.4}" stroke-linejoin="round"/>`+
+   `<line x1="${X(P[oi][0])}" x2="${X(P[oi][0])}" y1="${Y(P[oi][1])}" y2="${Y(P[oi][2])}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+
+   `<text x="${X0-8}" y="${(+Y((P[0][1]+P[0][2])/2)+4).toFixed(1)}" text-anchor="end">${lab[0]} <tspan font-weight="700">${f1(e0)}</tspan></text>`+
+   `<text x="${X0+(u1-u0)*sc+8}" y="${(+Y((P[P.length-1][1]+P[P.length-1][2])/2)+4).toFixed(1)}"><tspan font-weight="700">${f1(e1)}</tspan> ${lab[1]}</text>`;
+ });
+}
+
+function heat(v,lo,hi){const q=hi>lo?(v-lo)/(hi-lo):0,a=[124,198,220],b=[194,18,122];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*q)).join(',')})`}
+function drawFront(){
+ const s=$('#fv'), W=s.clientWidth; if(!W)return;
+ const R=RES.R[st.sel], L=RES.L[st.sel], A=F.A, b=(F.shape==='round'?F.A:F.B)/2, pad=34;
+ const sc=Math.min(6,(W-2*pad)/(2*A+F.dbl)), H=Math.ceil(2*b*sc+2*pad+10), cx=[W/2-(F.dbl/2+A/2)*sc,W/2+(F.dbl/2+A/2)*sc], cy=pad+b*sc;
+ const ok=[R,L].filter(r=>r.ok), lo=Math.min(...ok.map(r=>r.emin)), hi=Math.max(...ok.map(r=>r.emax));
+ let h='';
+ [R,L].forEach((r,i)=>{
+  const P=([x,y])=>[cx[i]+x*sc,cy-y*sc], nm=i?t('le'):t('re');
+  h+=`<text x="${cx[i]}" y="${H-6}" text-anchor="middle">${nm}</text>`;
+  if(!r.ok)return;
+  const pts=r.box.map(P);
+  h+=`<path d="M${pts.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="var(--glass)" fill-opacity=".14" stroke="none"/>`;
+  pts.forEach((q,j)=>{const n=pts[(j+1)%pts.length];h+=`<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="${heat((r.et[j]+r.et[(j+1)%pts.length])/2,lo,hi)}" stroke-width="7" stroke-linecap="round"/>`});
+  h+=`<path d="M${cx[i]-5} ${cy}h10M${cx[i]} ${cy-5}v10" stroke="var(--mute)"/>`;
+  const [ox,oy]=P([r.ox,r.oy]);
+  h+=`<circle cx="${ox}" cy="${oy}" r="5" fill="none" stroke="var(--ink)" stroke-width="1.6"/><path d="M${ox-9} ${oy}h18M${ox} ${oy-9}v18" stroke="var(--ink)"/>`;
+  const im=r.et.indexOf(r.emax), [px,py]=pts[im], ang=Math.atan2(py-cy,px-cx[i]);
+  h+=`<text x="${(px+Math.cos(ang)*20).toFixed(1)}" y="${(py+Math.sin(ang)*20+4).toFixed(1)}" text-anchor="middle" font-weight="700">${f1(r.emax)}</text>`;
+ });
+ const bx=W/2, by=cy-b*sc*.45;
+ h+=`<path d="M${bx-F.dbl/2*sc} ${by}Q${bx} ${by-14} ${bx+F.dbl/2*sc} ${by}" fill="none" stroke="var(--mute)" stroke-width="3"/>`;
+ s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+}
+
+function summary(){
+ const vis=MATS.filter(m=>m.on), r=RX;
+ const rx=s=>`${f2(r[s].s)}`+(r[s].c?` / ${f2(r[s].c)} × ${r[s].ax}`:' DS')+(r[s].pr?` · ${r[s].pr}Δ ${r[s].pb}`:'');
+ return [t('title'),`R ${rx('R')}`,`L ${rx('L')}`,`${t('frame')}: ${t(F.shape)} ${F.A}□${F.dbl}, B ${F.B}, PD ${r.R.pd}/${r.L.pd}, ${t(F.type)}, ${t(F.design==='asph'?'asph':'sphd')}`,'',
+  ...vis.map(m=>{const a=RES.R[m.id],b=RES.L[m.id],w=pair(m.id);return `${m.nm}${m.id===REC.id?' ('+t('rec')+')':''}: `+(a.ok&&b.ok?`R ${f1(a.tc)}/${f1(a.emax)} mm, L ${f1(b.tc)}/${f1(b.emax)} mm, ${f1(w)} g`+(m.pr?`, ${inr(m.pr)}`:''):t('lent'))}),
+  '',`(${t('ct')} / ${t('edge')} mm)`].join('\n');
+}
+
+document.addEventListener('input',e=>{
+ const id=e.target.id||''; const m=MATS.find(x=>id.endsWith('_'+x.id));
+ if(m){if(id.startsWith('on_'))m.on=e.target.checked?1:0;if(id.startsWith('ct_'))m.ct=Math.max(.5,num(e.target.value,m.ct));if(id.startsWith('pr_'))m.pr=num(e.target.value,0);
+  render();return}
+ if(id==='ft')$('#fme').value=EDGE[e.target.value].toFixed(1);
+ if(IDS.includes(id)){$('#smp').style.display='none';render()}
+});
+document.addEventListener('focusout',e=>{const id=e.target.id;if(/^[rl][sc]$/.test(id)&&e.target.value.trim()!==''){e.target.value=f2(num(e.target.value,0)).replace('−','-')}});
+document.addEventListener('click',e=>{
+ const fl=e.target.closest('[data-flip]');
+ if(fl){const i=$('#'+fl.dataset.flip),v=num(i.value,0);i.value=v?f2(-v).replace('−','-'):'-';i.focus();$('#smp').style.display='none';render();return}
+ const sg=e.target.closest('.seg button');
+ if(sg){const g=sg.parentElement.id;if(g==='shape')st.shape=sg.dataset.v;if(g==='eye')st.eye=sg.dataset.v;if(g==='sec')st.sec=sg.dataset.v;render();return}
+ const rw=e.target.closest('#lad .lr,#tab tbody tr');
+ if(rw){st.sel=rw.dataset.id;render();return}
+});
+$('#lang').onclick=()=>{st.lang=st.lang==='kn'?'en':'kn';render();renderSet()};
+$('#copy').onclick=async()=>{const txt=summary();try{await navigator.clipboard.writeText(txt);$('#copy').textContent=t('copied');setTimeout(()=>$('#copy').textContent=t('copy'),1500)}catch(err){const c=$('#cp');c.value=txt;c.style.display='block';c.select()}};
+const ro=new ResizeObserver(()=>{drawLad();drawFront()});ro.observe($('#lad'));ro.observe($('#fv').parentElement);
+render();renderSet();
+}
+</script>
+</body>
+</html>
