@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lens Thickness Studio</title>
-<meta name="claude:search" content="An optician's lens consultant and dispensing tool. Visual demos show lens thickness on side-profile faces, UV, blue cut, polarised, photochromic, tints, driving lenses, aspheric and progressive designs, and coatings with before-and-after sliders. Also an optician's counter tool that compares spectacle lens thickness across refractive indices for a typed prescription and frame. Enter sphere, cylinder, axis, PD and frame size to see true-scale lens cross-sections, centre and edge thickness, weight, Abbe value and price per index. Includes a rotating 3D spectacle simulator comparing two lens materials and a photo try-on that shows edge rings and eye size through the lenses. Works in English and Kannada. Also known as a lens thickness calculator or index comparison chart.">
+<meta name="claude:search" content="An optician's lens consultant and dispensing tool in English and Kannada. Before-and-after sliders on real photo scenes demo polarised, blue cut, tints, photochromic, driving lenses, progressive designs and coatings; side-profile faces compare lens thickness. A counter tool takes sphere, cylinder, axis, PD and frame size and compares edge and centre thickness, weight and price across lens indices, with a 3D spectacle view and photo try-on. Also known as a lens thickness calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
@@ -800,7 +800,7 @@ function lensDisc(g,W,H,base,fx){
  g.lineWidth=r*.06;g.strokeStyle='#1d1f24';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(cx,cy,r*.97,3.6,4.6);g.stroke();
 }
 const SCN={};
-function scn(W,H){const k=W+'x'+H;if(SCN.k!==k){const[a,ga]=mk(W,H);pStreet(ga,W,H);SCN.k=k;SCN.sharp=a;SCN.blur=blurOf(a,8)}return SCN}
+function scn(W,H){const k=W+'x'+H;if(SCN.k!==k){const[a,ga]=mk(W,H);street(ga,W,H);SCN.k=k;SCN.sharp=a;SCN.blur=blurOf(a,8)}return SCN}
 
 const HEAD='M -105 -95 C -60 -150 0 -140 8 -95 C 14 -70 16 -40 14 -22 C 12 -14 9 -9 9 -5 C 14 8 26 22 34 31 C 37 34 35 39 29 40 C 25 41 21 41 19 43 C 21 48 25 52 25 55 C 24 58 21 60 19 61 C 22 63 23 68 21 72 C 18 76 13 79 13 83 C 13 90 20 96 19 102 C 18 110 10 116 0 117 C -12 118 -22 120 -26 128 C -28 140 -28 160 -30 190 L -108 190 C -100 150 -98 110 -100 80 C -118 50 -128 0 -125 -40 C -122 -70 -115 -90 -105 -95 Z';
 function drawProfile(g,x0,y0,s,dir,v){
@@ -888,7 +888,7 @@ const DEM={
     g.fillStyle=`rgba(46,40,36,${(CS.pt*.82).toFixed(3)})`;g.fillRect(0,0,W,H);const q=g.createLinearGradient(cx-lw/2,cy-lh/2,cx+lw/2,cy+lh/2);q.addColorStop(.15,'rgba(255,255,255,0)');q.addColorStop(.3,'rgba(255,255,255,.18)');q.addColorStop(.45,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(cx-lw/2,cy-lh/2,lw,lh);g.restore();
     g.lineWidth=lw*.06;g.strokeStyle='#1b1b1e';g.beginPath();g.roundRect(cx-lw/2,cy-lh/2,lw,lh,lh*.32);g.stroke()});
    g.lineWidth=lw*.05;g.beginPath();g.moveTo(W/2-gap/2-4,cy-lh*.25);g.quadraticCurveTo(W/2,cy-lh*.42,W/2+gap/2+4,cy-lh*.25);g.stroke();
-   const p=Math.round(CS.pt/.85*100);g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.roundRect(14,H-50,220,36,10);g.fill();g.fillStyle='#fff';g.font='600 14px Lexend,sans-serif';g.fillText(Lg(['Lens darkness','ಲೆನ್ಸ್ ಕಪ್ಪು'])+` ${p}%`,26,H-27);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(150,H-36,74,8);g.fillStyle='#ffd84a';g.fillRect(150,H-36,74*p/100,8);
+   const p=Math.round(CS.pt/.85*100);g.font='600 14px Lexend,sans-serif';const bl=Lg(['Lens darkness','ಲೆನ್ಸ್ ಕಪ್ಪು'])+` ${p}%`,bw=g.measureText(bl).width;g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.roundRect(14,H-50,bw+112,36,10);g.fill();g.fillStyle='#fff';g.fillText(bl,26,H-27);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(bw+38,H-36,74,8);g.fillStyle='#ffd84a';g.fillRect(bw+38,H-36,74*p/100,8);
   }},
  tint:{cat:'material',split:1,lab:[['No tint','ಟಿಂಟ್ ಇಲ್ಲ'],['Sun tint','ಸನ್ ಟಿಂಟ್']],t:['Sun tint','ಸನ್ ಟಿಂಟ್'],b:[['Grey keeps colours true.','ಬೂದು ಬಣ್ಣಗಳನ್ನು ನೈಜವಾಗಿಡುತ್ತದೆ.'],['Brown raises contrast; green balances both.','ಕಂದು ಕಾಂಟ್ರಾಸ್ಟ್ ಹೆಚ್ಚಿಸುತ್ತದೆ; ಹಸಿರು ಎರಡನ್ನೂ ಸಮತೋಲನ ಮಾಡುತ್ತದೆ.'],['Gradient is dark at the top and light at the bottom, handy for driving.','ಗ್ರೇಡಿಯಂಟ್ ಮೇಲೆ ಕಪ್ಪು, ಕೆಳಗೆ ತಿಳಿ; ಡ್ರೈವಿಂಗ್‌ಗೆ ಅನುಕೂಲ.']],
   ctl(){return `<div class="cg">${[['grey',['Grey','ಬೂದು']],['brown',['Brown','ಕಂದು']],['green',['Green','ಹಸಿರು']],['grad',['Gradient','ಗ್ರೇಡಿಯಂಟ್']]].map(([k,l])=>chip('tint',k,Lg(l))).join('')}</div>`},
@@ -917,13 +917,13 @@ const DEM={
  prog:{cat:'design',t:['Progressive','ಪ್ರೋಗ್ರೆಸ್ಸಿವ್'],b:[['One lens for distance, computer and reading.','ದೂರ, ಕಂಪ್ಯೂಟರ್ ಮತ್ತು ಓದು ಎಲ್ಲಕ್ಕೂ ಒಂದೇ ಲೆನ್ಸ್.'],['No visible line, unlike a bifocal.','ಬೈಫೋಕಲ್‌ನಂತೆ ಗೆರೆ ಕಾಣುವುದಿಲ್ಲ.'],['Better designs give wider clear zones and easier adaptation.','ಉತ್ತಮ ವಿನ್ಯಾಸದಲ್ಲಿ ಸ್ಪಷ್ಟ ವಲಯ ಅಗಲ, ಬೇಗ ಹೊಂದಿಕೊಳ್ಳಬಹುದು.']],
   ctl(){return `<div class="cg">${[['bif',['Bifocal','ಬೈಫೋಕಲ್']],['std',['Standard progressive','ಸಾಮಾನ್ಯ ಪ್ರೋಗ್ರೆಸ್ಸಿವ್']],['adv',['Advanced','ಅಡ್ವಾನ್ಸ್ಡ್']],['pre',['Premium','ಪ್ರೀಮಿಯಂ']]].map(([k,l])=>chip('pg',k,Lg(l))).join('')}</div>`},
   draw(g,W,H){
-   const k=W+'x'+H;if(CS.gk!==k){const[a,ga]=mk(W,H);pProg(ga,W,H);CS.gk=k;CS.gs=a;CS.gb=blurOf(a,8);CS.gm=blurOf(a,4)}
+   const k=W+'x'+H;if(CS.gk!==k){const[a,ga]=mk(W,H);progBase(ga,W,H);CS.gk=k;CS.gs=a;CS.gb=blurOf(a,8);CS.gm=blurOf(a,4)}
    put(g,CS.gb,W,H);const cx=W/2;
    const zone=(cw,nw)=>{const y1=H*.4,y2=H*.52,y3=H*.66,y4=H*.74;g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,y1*.9);g.bezierCurveTo(W*.8,y1,cx+cw/2,y1,cx+cw/2,y2);g.lineTo(cx+cw/2,y3);g.bezierCurveTo(cx+cw/2,y4,cx+nw/2,y4,cx+nw/2,H*.8);g.lineTo(cx+nw/2,H);g.lineTo(cx-nw/2,H);g.lineTo(cx-nw/2,H*.8);g.bezierCurveTo(cx-nw/2,y4,cx-cw/2,y4,cx-cw/2,y3);g.lineTo(cx-cw/2,y2);g.bezierCurveTo(cx-cw/2,y1,W*.2,y1,0,y1*.9);g.closePath()};
    if(CS.pg==='bif'){g.save();g.beginPath();g.rect(0,0,W,H*.44);g.clip();put(g,CS.gs,W,H);g.restore();const sw=W*.4,sy=H*.72;
     g.save();g.beginPath();g.moveTo(cx-sw/2,sy);g.lineTo(cx+sw/2,sy);g.ellipse(cx,sy,sw/2,H*.3,0,0,Math.PI);g.closePath();g.clip();g.translate(0,-10);put(g,CS.gs,W,H);g.restore();
     g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.5;g.beginPath();g.moveTo(cx-sw/2,sy);g.lineTo(cx+sw/2,sy);g.ellipse(cx,sy,sw/2,H*.3,0,0,Math.PI);g.stroke()}
-   else{const [cw,nw]={std:[.07,.3],adv:[.11,.4],pre:[.16,.52]}[CS.pg].map(v=>v*W);g.save();zone(cw*1.7,nw*1.25);g.clip();put(g,CS.gm,W,H);g.restore();g.save();zone(cw,nw);g.clip();put(g,CS.gs,W,H);g.restore()}
+   else{const [cw,nw]={std:[.07,.3],adv:[.11,.4],pre:[.16,.52]}[CS.pg].map(v=>v*Math.max(W,520));g.save();zone(cw*1.7,nw*1.25);g.clip();put(g,CS.gm,W,H);g.restore();g.save();zone(cw,nw);g.clip();put(g,CS.gs,W,H);g.restore()}
    g.lineWidth=Math.max(18,W*.03);g.strokeStyle='#1b1b1e';g.beginPath();g.roundRect(-W*.02,-H*.02,W*1.04,H*1.04,W*.12);g.stroke();
    [[Lg(['Distance','ದೂರ']),H*.06],[Lg(['Computer','ಕಂಪ್ಯೂಟರ್']),H*.47],[Lg(['Reading','ಓದು']),H*.8]].forEach(([l,y])=>{g.font='600 14px Lexend,sans-serif';const w=g.measureText(l).width+18;g.fillStyle='rgba(10,61,145,.88)';g.beginPath();g.roundRect(W*.06,y,w,26,13);g.fill();g.fillStyle='#fff';g.fillText(l,W*.06+9,y+18)});
   }},
@@ -947,10 +947,55 @@ const DEM={
  smudge:{cat:'coating',split:1,lab:[['No coating','ಕೋಟಿಂಗ್ ಇಲ್ಲ'],['Smudge resistant','ಕಲೆ ನಿರೋಧಕ']],t:['Smudge resistant','ಕಲೆ ನಿರೋಧಕ'],b:[['Oil and fingerprints do not stick easily.','ಎಣ್ಣೆ ಮತ್ತು ಬೆರಳಚ್ಚು ಸುಲಭವಾಗಿ ಅಂಟುವುದಿಲ್ಲ.'],['Wipes clean in one go.','ಒಮ್ಮೆ ಒರೆಸಿದರೆ ಸ್ವಚ್ಛ.'],['Works with anti-reflection for a clear look.','ಆಂಟಿ-ರಿಫ್ಲೆಕ್ಷನ್ ಜೊತೆ ಇನ್ನೂ ಸ್ಪಷ್ಟ.']],
   draw(g,W,H,m){lensDisc(g,W,H,scn(W,H),(g,cx,cy,r)=>{if(m)return;const R=RNG(17);[[-.35,-.2,.4],[.3,.25,-.6],[.05,-.45,1.2],[-.2,.4,2]].forEach(([dx,dy,rot])=>{const x=cx+dx*r,y=cy+dy*r;g.save();g.translate(x,y);g.rotate(rot);glow(g,0,0,r*.3,'rgba(255,250,235,.22)');g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1.3;for(let k=2;k<26;k++){const a0=R()*6.3;g.beginPath();g.ellipse(0,0,k*r*.0085,k*r*.012,0,a0,a0+4+R()*2);g.stroke()}g.restore()});g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,0,W,H)})}}
 };
+/* Real photo scenes (img/*.jpg); the drawn scenes stay as the fallback until a photo loads */
+const IMG={},PHOTOS=['lake','street','screen','night','face','desk'];
+const img=k=>{let o=IMG[k];if(!o){o=IMG[k]=new Image();o.decoding='async';o.onload=()=>{SCN.k=null;CS.gk=null;delete BLC[k];CS.dirty=1;if(st.page==='consult')csDraw()};o.src='img/'+k+'.jpg'}return o.complete&&o.naturalWidth?o:null};
+const cover=(g,im,W,H,fx=.5,fy=.5)=>{const iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s,x=Math.min(0,Math.max(W-dw,W/2-fx*dw)),y=Math.min(0,Math.max(H-dh,H/2-fy*dh));g.drawImage(im,x,y,dw,dh);return{x,y,s}};
+const BLC={};
+const blurImg=k=>{if(!BLC[k]){const im=IMG[k],c=document.createElement('canvas');c.width=im.naturalWidth/2|0;c.height=im.naturalHeight/2|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=blurOf(c,16);b.naturalWidth=b.width;b.naturalHeight=b.height;BLC[k]=b}return BLC[k]};
+const blend=(g,op,col,W,H,a=1)=>{g.save();g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);g.restore()};
+const street=(g,W,H)=>{const im=img('street');im?cover(g,im,W,H,.5,.55):pStreet(g,W,H)};
+/* lens openings of the spectacles in face.jpg, image pixels */
+const LENS=[[382,550,180,105],[620,548,176,107]];
+const lensClip=(g,o,f)=>{g.save();g.beginPath();LENS.forEach(([x,y,w,h])=>g.roundRect(o.x+x*o.s,o.y+y*o.s,w*o.s,h*o.s,[12*o.s,12*o.s,34*o.s,34*o.s]));g.clip();f();g.restore()};
+const P0={};['pol','blue','drive','tint','photo','ar'].forEach(k=>P0[k]=DEM[k].draw);
+DEM.pol.draw=function(g,W,H,m){const im=img('lake');if(!im)return P0.pol.call(this,g,W,H,m);const o=cover(g,im,W,H);if(!m)return;
+ const self=(op,a)=>{g.save();g.globalCompositeOperation=op;g.globalAlpha=a;cover(g,im,W,H);g.restore()};
+ self('multiply',.6);
+ const hz=o.y+im.naturalHeight*.42*o.s,cx=o.x+im.naturalWidth*.595*o.s,wd=im.naturalWidth*.11*o.s;
+ {g.save();g.beginPath();g.rect(0,hz,W,H-hz);g.clip();const r=g.createLinearGradient(cx-wd,0,cx+wd,0);r.addColorStop(0,'#fff');r.addColorStop(.5,'rgb(120,126,132)');r.addColorStop(1,'#fff');g.globalCompositeOperation='multiply';g.fillStyle=r;g.fillRect(0,0,W,H);g.restore()}
+ const q=g.createLinearGradient(0,hz,0,hz+H*.06);q.addColorStop(0,'#fff');q.addColorStop(1,'rgb(135,142,140)');
+ g.save();g.globalCompositeOperation='darken';g.fillStyle=q;g.fillRect(0,0,W,H);g.restore();
+ self('soft-light',.45);blend(g,'multiply','rgb(222,230,236)',W,H);
+ const s=g.createLinearGradient(0,0,0,hz);s.addColorStop(0,'rgba(60,110,190,.45)');s.addColorStop(1,'rgba(60,110,190,0)');g.save();g.globalCompositeOperation='multiply';g.fillStyle=s;g.fillRect(0,0,W,hz);g.restore()};
+DEM.blue.draw=function(g,W,H,m){const im=img('screen');if(!im)return P0.blue.call(this,g,W,H,m);cover(g,im,W,H,.5,.36);
+ if(!m){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.45;cover(g,blurImg('screen'),W,H,.5,.36);g.restore();blend(g,'screen','rgb(50,95,255)',W,H,.16)}
+ else blend(g,'multiply','rgb(255,236,198)',W,H)};
+DEM.drive.draw=function(g,W,H,m){const im=img('night');if(!im)return P0.drive.call(this,g,W,H,m);cover(g,im,W,H,.5,.45);
+ if(!m){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.6;cover(g,blurImg('night'),W,H,.5,.45);g.restore()}
+ else{blend(g,'darken','rgb(214,200,165)',W,H);blend(g,'multiply','rgb(255,222,160)',W,H);g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.35;cover(g,im,W,H,.5,.45);g.restore()}};
+DEM.tint.draw=function(g,W,H,m){if(!img('street'))return P0.tint.call(this,g,W,H,m);street(g,W,H);if(!m){blend(g,'source-over','rgba(255,255,240,.1)',W,H);return}
+ g.save();g.globalCompositeOperation='multiply';if(CS.tint==='grad')lin(g,0,0,0,H,['#555555','#8a8a8a','#f4f4f4']);else g.fillStyle={grey:'#6c6c6c',brown:'#9a6a40',green:'#5f7a56'}[CS.tint];g.fillRect(0,0,W,H);g.restore();
+ if(CS.tint==='brown')blend(g,'overlay','rgba(120,70,30,.25)',W,H)};
+DEM.photo.draw=function(g,W,H,now){const im=img('face');if(!im)return P0.photo.call(this,g,W,H,now);
+ const dt=Math.min(.1,(now-(CS.last||now))/1000);CS.last=now;const out=CS.ph==='out',tg=out?.85:0,tau=out?1.2:2.6;CS.pt+=(tg-CS.pt)*(1-Math.exp(-dt/tau));
+ const o=cover(g,im,W,H,.5,.37);
+ if(out){blend(g,'soft-light','rgb(255,205,120)',W,H,.7);glow(g,W*.95,0,H*.7,'rgba(255,244,210,.55)')}
+ lensClip(g,o,()=>{g.fillStyle=`rgba(36,32,30,${(CS.pt*.9).toFixed(3)})`;g.fillRect(0,0,W,H);const q=g.createLinearGradient(0,o.y+540*o.s,0,o.y+660*o.s);q.addColorStop(0,`rgba(255,255,255,${(.12*CS.pt).toFixed(3)})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,W,H)});
+ const p=Math.round(CS.pt/.85*100);g.font='600 14px Lexend,sans-serif';const bl=Lg(['Lens darkness','ಲೆನ್ಸ್ ಕಪ್ಪು'])+` ${p}%`,bw=g.measureText(bl).width;g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.roundRect(14,H-50,bw+112,36,10);g.fill();g.fillStyle='#fff';g.fillText(bl,26,H-27);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(bw+38,H-36,74,8);g.fillStyle='#ffd84a';g.fillRect(bw+38,H-36,74*p/100,8)};
+DEM.ar.draw=function(g,W,H,m){const im=img('face');if(!im)return P0.ar.call(this,g,W,H,m);const o=cover(g,im,W,H,.5,.37);
+ lensClip(g,o,()=>LENS.forEach(([x,y,w,h])=>{const X=o.x+x*o.s,Y=o.y+y*o.s,a=w*o.s,b=h*o.s;
+  if(m){g.strokeStyle='rgba(120,210,150,.22)';g.lineWidth=2*o.s;g.beginPath();g.arc(X+a*.55,Y+b*1.6,b*1.1,3.75,4.2);g.stroke();return}
+  g.fillStyle='rgba(222,232,244,.28)';g.fillRect(X,Y,a,b);
+  const bar=(x0,x1,sk,al)=>{const q=g.createLinearGradient(X+a*x0,0,X+a*x1,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,`rgba(255,255,255,${al})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(X+a*x0,Y);g.lineTo(X+a*x1,Y);g.lineTo(X+a*(x1-sk),Y+b);g.lineTo(X+a*(x0-sk),Y+b);g.fill()};
+  bar(.08,.46,.16,.75);bar(.52,.66,.14,.5);glow(g,X+a*.8,Y+b*.3,b*.5,'rgba(255,255,255,.55)');glow(g,X+a*.25,Y+b*.75,b*.35,'rgba(150,200,255,.3)')}))};
+function progBase(g,W,H){const im=img('desk');if(!im)return pProg(g,W,H);
+ g.save();g.globalAlpha=1;cover(g,blurImg('desk'),W,H,.5,.5);g.restore();blend(g,'source-over','rgba(0,0,0,.35)',W,H);
+ const s=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
 const chip=(k,v,l)=>`<button class="chip" data-cs="${k}" data-cv="${v}" aria-pressed="${String(CS[k])===String(v)}">${esc(l)}</button>`;
 const CATS=[['material',['Material','ಮೆಟೀರಿಯಲ್']],['design',['Design','ವಿನ್ಯಾಸ']],['coating',['Coating','ಕೋಟಿಂಗ್']]];
 function csRender(){
- const d=DEM[CS.id];if(d.cat!==CS.cat)CS.cat=d.cat;
+ PHOTOS.forEach(img);const d=DEM[CS.id];if(d.cat!==CS.cat)CS.cat=d.cat;
  $('#ctab').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${k===CS.cat}">${Lg(l)}</button>`).join('');
  $('#tiles').innerHTML=Object.entries(DEM).filter(([,x])=>x.cat===CS.cat).map(([k,x])=>`<button class="tile" data-demo="${k}" aria-pressed="${k===CS.id}">${Lg(x.t)}</button>`).join('');
  $('#cctl').innerHTML=d.ctl?d.ctl():'';$('#cinfo').innerHTML=d.info?d.info():'';
