@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lens Thickness Studio</title>
-<meta name="claude:search" content="An optician's counter tool that compares spectacle lens thickness across refractive indices for a typed prescription and frame. Enter sphere, cylinder, axis, PD and frame size to see true-scale lens cross-sections, centre and edge thickness, weight, Abbe value and price per index. Includes a rotating 3D spectacle simulator comparing two lens materials and a photo try-on that shows edge rings and eye size through the lenses. Works in English and Kannada. Also known as a lens thickness calculator or index comparison chart.">
+<meta name="claude:search" content="An optician's lens consultant and dispensing tool. Visual demos show lens thickness on side-profile faces, UV, blue cut, polarised, photochromic, tints, driving lenses, aspheric and progressive designs, and coatings with before-and-after sliders. Also an optician's counter tool that compares spectacle lens thickness across refractive indices for a typed prescription and frame. Enter sphere, cylinder, axis, PD and frame size to see true-scale lens cross-sections, centre and edge thickness, weight, Abbe value and price per index. Includes a rotating 3D spectacle simulator comparing two lens materials and a photo try-on that shows edge rings and eye size through the lenses. Works in English and Kannada. Also known as a lens thickness calculator or index comparison chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
@@ -100,6 +100,38 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
 .tryg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .tryg figure{margin:0}.tryg canvas{display:block;width:100%;border-radius:12px;touch-action:none;cursor:move;background:#cfd8de}
 figcaption{font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.nav{display:flex;flex-wrap:wrap;gap:6px}@media(max-width:600px){.tb{flex-wrap:nowrap;align-items:center;width:100%}.tb .btn{flex:none}.nav{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto}.nav{gap:4px}.nav a,.nav button{flex:none;padding:0 8px;font-size:13px}.tb{gap:6px}.tb .btn{padding-left:8px;padding-right:8px;font-size:13px}}
+.nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-weight:500}
+.nav a[aria-current=page]{background:#fff;color:#0a3d91}
+.home{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.hc{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--panel)}
+.hc svg{display:block;width:100%;height:auto;background:var(--blue);padding:18px}
+.hc div{padding:18px 22px 22px}
+.hc h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px}
+.hc p{margin:0;color:var(--mute)}
+.hc:hover,.hc:focus-visible{border-color:var(--acc)}
+.cons{display:grid;gap:20px;align-items:start}
+@media(min-width:900px){.cons{grid-template-columns:230px minmax(0,1fr)}}
+.ctab{margin-bottom:12px}.ctab button{flex:1 1 auto;justify-content:center}
+.tiles{display:grid;gap:8px}
+@media(max-width:899px){.tiles{display:flex;overflow-x:auto;padding-bottom:6px}.tiles .tile{flex:none}}
+.tile{min-height:50px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.tile[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cst{position:relative;border-radius:16px;overflow:hidden;background:#e9eef2}
+.cst canvas{display:block;width:100%;aspect-ratio:16/10;touch-action:pan-y;cursor:ew-resize}
+@media(max-width:600px){.cst canvas{aspect-ratio:4/5}}
+.cl{position:absolute;top:10px;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;pointer-events:none}
+#cl0{left:10px}#cl1{right:10px}
+.cspw{display:flex;align-items:center;gap:12px;margin-top:8px}.cspw label{margin:0}.cspw input{flex:1;width:auto}
+.cctl{display:grid;gap:8px;margin-top:12px}
+.cg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cg .lab{min-width:3.5em;margin:0}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px}
+.ic{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;color:var(--mute)}
+.ic b{display:block;color:var(--ink);font-size:15px}.ic .big{display:block;font-size:28px;font-weight:700;color:var(--ink);line-height:1.25}
+.ic.hl{background:var(--tint)}.ic.hl .big{color:var(--acc)}
+.ccap{margin-top:18px}.ccap h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px}.ccap ul{margin:0;padding-left:1.2em;max-width:70ch}.ccap li{margin:4px 0}
 footer{border-top:1px solid var(--line)}
 footer p{max-width:80ch;font-size:14px;color:var(--mute);margin:0 0 8px}
 #cp{width:100%;min-height:140px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;display:none}
@@ -109,11 +141,28 @@ footer p{max-width:80ch;font-size:14px;color:var(--mute);margin:0 0 8px}
 <body>
 <header class="band">
  <div class="wrap">
-  <div><h1 data-k="title">Lens thickness comparison</h1><p data-k="sub">Type the power to compare every lens index, drawn to true scale.</p></div>
-  <div class="tb"><button class="btn" id="lang">ಕನ್ನಡ</button><button class="btn solid" id="copy" data-k="copy">Copy summary</button></div>
+  <div><h1 id="h1">Lens studio</h1><p id="hsub"></p></div>
+  <div class="tb"><nav class="nav" id="nav"><a href="#home" data-k="n_home">Home</a><a href="#consult" data-k="h_c">Lens consultant</a><a href="#dispense" data-k="h_d">Dispensing</a></nav><button class="btn" id="lang">ಕನ್ನಡ</button><button class="btn solid" id="copy" data-k="copy">Copy summary</button></div>
  </div>
 </header>
 
+<div id="pg-home" class="band"><div class="wrap home">
+ <a class="hc" href="#consult"><svg viewBox="0 0 400 200" aria-hidden="true"><circle cx="352" cy="44" r="20" fill="#ffd84a"/><path d="M352 12v-6M352 82v-6M320 44h-6M390 44h-6M329 21l-5-5M380 72l-5-5M375 21l5-5M324 72l5-5" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><rect x="62" y="74" width="112" height="82" rx="28" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="8"/><rect x="210" y="74" width="112" height="82" rx="28" fill="#1b2b4f" stroke="#fff" stroke-width="8"/><path d="M174 98q18-16 36 0" fill="none" stroke="#fff" stroke-width="7"/><path d="M226 92h34" stroke="rgba(255,255,255,.4)" stroke-width="6" stroke-linecap="round"/><path d="M80 92h26" stroke="rgba(255,255,255,.5)" stroke-width="6" stroke-linecap="round"/></svg><div><h2 data-k="h_c">Lens consultant</h2><p data-k="h_cd">Show the customer what each lens does: thickness, UV, blue cut, polarised, photochromic, progressive and coatings.</p></div></a>
+ <a class="hc" href="#dispense"><svg viewBox="0 0 400 200" aria-hidden="true"><g fill="rgba(124,198,220,.9)" stroke="#fff" stroke-width="2"><path d="M50 30 Q190 0 330 30 L330 64 Q190 -14 50 64 Z"/><path d="M50 92 Q190 62 330 92 L330 116 Q190 54 50 116 Z"/><path d="M50 150 Q190 120 330 150 L330 166 Q190 116 50 166 Z"/></g><g style="fill:#fff;stroke:none;font:700 18px Lexend,sans-serif"><text x="342" y="54" style="fill:#fff;stroke:none">1.50</text><text x="342" y="110" style="fill:#fff;stroke:none">1.60</text><text x="342" y="164" style="fill:#fff;stroke:none">1.74</text></g></svg><div><h2 data-k="h_d">Dispensing</h2><p data-k="h_dd">Type the customer's power and frame to compare thickness, weight and price, in 3D and on their photo.</p></div></a>
+</div></div>
+
+<div id="pg-cons" class="band" hidden><div class="wrap cons">
+ <aside><div class="seg ctab" id="ctab"></div><div class="tiles" id="tiles"></div></aside>
+ <section aria-label="Demo">
+  <div class="cst"><canvas id="cv" aria-label="Lens demonstration"></canvas><span class="cl" id="cl0"></span><span class="cl" id="cl1"></span></div>
+  <div class="cspw" id="cspw"><label for="cspl" data-k="drag">Drag the line to compare</label><input type="range" id="cspl" min="0" max="100" value="50"></div>
+  <div class="cctl" id="cctl"></div>
+  <div id="cinfo"></div>
+  <div class="ccap" id="ccap"></div>
+ </section>
+</div></div>
+
+<div id="pg-disp" hidden>
 <div class="band"><div class="wrap main">
  <section class="panel" aria-label="Inputs">
   <h2 data-k="rx">Prescription</h2>
@@ -221,6 +270,7 @@ footer p{max-width:80ch;font-size:14px;color:var(--mute);margin:0 0 8px}
  <p data-k="m1">Method: exact surface sag of front and back curves, back-vertex power with thick-lens correction, cylinder by meridian (S + C·sin²θ), prism as a wedge, and optical centre decentred from frame PD (A + DBL) to the customer's PD. Base curve follows Vogel's rule; aspheric is modelled as a flatter base with a conic front surface.</p>
  <p data-k="m2">Results are close to lab figures, usually within about 0.3 mm. Actual thickness depends on your lab's blanks, minimum thickness rules and lens design.</p>
 </div></footer>
+</div>
 
 <script>
 {
@@ -267,7 +317,9 @@ const T={
  r_hi:['High power: 1.67 cuts the edge clearly.','ಹೆಚ್ಚು ಪವರ್: 1.67 ಅಂಚನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.'],r_vh:['Very high power: 1.74 is the thinnest plastic.','ತುಂಬಾ ಹೆಚ್ಚು ಪವರ್: 1.74 ಅತ್ಯಂತ ತೆಳು ಪ್ಲಾಸ್ಟಿಕ್.'],
  r_rl:['Rimless with low power: Trivex is light and does not crack at the drill holes.','ರಿಮ್‌ಲೆಸ್ ಮತ್ತು ಕಡಿಮೆ ಪವರ್: ಟ್ರೈವೆಕ್ಸ್ ಹಗುರ, ಡ್ರಿಲ್ ಹೋಲ್‌ನಲ್ಲಿ ಬಿರುಕು ಬರುವುದಿಲ್ಲ.'],
  r_pl:['Strong plus: choose aspheric to reduce centre thickness and the magnified-eye look.','ಹೆಚ್ಚು ಪ್ಲಸ್: ಮಧ್ಯದ ದಪ್ಪ ಮತ್ತು ದೊಡ್ಡ ಕಣ್ಣಿನ ನೋಟ ಕಡಿಮೆ ಮಾಡಲು ಆಸ್ಫೆರಿಕ್ ಆಯ್ಕೆಮಾಡಿ.'],
- r_big:['A smaller frame or a higher PD match would reduce the edge further.','ಚಿಕ್ಕ ಫ್ರೇಮ್ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಅಂಚು ಇನ್ನೂ ಕಡಿಮೆ.'],strong:['Strongest meridian','ಅತಿ ಹೆಚ್ಚು ಮೆರಿಡಿಯನ್'],
+ r_big:['A smaller frame or a higher PD match would reduce the edge further.','ಚಿಕ್ಕ ಫ್ರೇಮ್ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಅಂಚು ಇನ್ನೂ ಕಡಿಮೆ.'],strong:['Strongest meridian','ಅತಿ ಹೆಚ್ಚು ಮೆರಿಡಿಯನ್'],n_home:['Home','ಮುಖಪುಟ'],h_c:['Lens consultant','ಲೆನ್ಸ್ ಕನ್ಸಲ್ಟೆಂಟ್'],h_d:['Dispensing','ಡಿಸ್ಪೆನ್ಸಿಂಗ್'],
+ h_cd:['Show the customer what each lens does: thickness, UV, blue cut, polarised, photochromic, progressive and coatings.','ಪ್ರತಿ ಲೆನ್ಸ್ ಏನು ಮಾಡುತ್ತದೆ ಎಂದು ಗ್ರಾಹಕರಿಗೆ ತೋರಿಸಿ: ದಪ್ಪ, UV, ಬ್ಲೂ ಕಟ್, ಪೋಲರೈಸ್ಡ್, ಫೋಟೋಕ್ರೋಮಿಕ್, ಪ್ರೋಗ್ರೆಸ್ಸಿವ್, ಕೋಟಿಂಗ್.'],
+ h_dd:["Type the customer's power and frame to compare thickness, weight and price, in 3D and on their photo.",'ಗ್ರಾಹಕರ ಪವರ್ ಮತ್ತು ಫ್ರೇಮ್ ಹಾಕಿ ದಪ್ಪ, ತೂಕ, ಬೆಲೆ ಹೋಲಿಸಿ; 3D ಮತ್ತು ಅವರ ಫೋಟೋದಲ್ಲಿ ನೋಡಿ.'],drag:['Drag the line to compare','ಹೋಲಿಸಲು ಗೆರೆ ಎಳೆಯಿರಿ'],
  v_sec:['Cross-section','ಅಡ್ಡ ಛೇದ'],v_3d:['3D simulator','3D ಸಿಮ್ಯುಲೇಟರ್'],v_ph:['Photo try-on','ಫೋಟೋ ಟ್ರೈ-ಆನ್'],la:['Lens A','ಲೆನ್ಸ್ A'],lb:['Lens B','ಲೆನ್ಸ್ B'],
  fcol:['Frame colour','ಫ್ರೇಮ್ ಬಣ್ಣ'],c_bk:['Black','ಕಪ್ಪು'],c_gm:['Gunmetal','ಗನ್‌ಮೆಟಲ್'],c_gd:['Gold','ಚಿನ್ನ'],c_tt:['Tortoise','ಆಮೆ ಚಿಪ್ಪು'],
  arl:['AR coating','AR ಕೋಟಿಂಗ್'],ar1:['With AR','AR ಇದೆ'],ar0:['No AR','AR ಇಲ್ಲ'],cfront:['Front','ಮುಂದೆ'],cangle:['Angle','ಓರೆ'],cside:['Side','ಪಕ್ಕ'],cedge:['Edge close-up','ಅಂಚು ಹತ್ತಿರ'],cplay:['Play','ಪ್ಲೇ'],pause:['Pause','ನಿಲ್ಲಿಸು'],
@@ -453,7 +505,7 @@ document.addEventListener('click',e=>{
  const rw=e.target.closest('#lad .lr,#tab tbody tr');
  if(rw){st.sel=rw.dataset.id;render();return}
 });
-$('#lang').onclick=()=>{st.lang=st.lang==='kn'?'en':'kn';render();renderSet()};
+$('#lang').onclick=()=>{st.lang=st.lang==='kn'?'en':'kn';render();renderSet();route()};
 $('#copy').onclick=async()=>{const txt=summary();try{await navigator.clipboard.writeText(txt);$('#copy').textContent=t('copied');setTimeout(()=>$('#copy').textContent=t('copy'),1500)}catch(err){const c=$('#cp');c.value=txt;c.style.display='block';c.select()}};
 const FC={bk:[0x0e0e10,.2,.35,'#1b1b1e'],gm:[0x4b5157,.8,.35,'#4b5157'],gd:[0xc9a24a,1,.3,'#c9a24a'],tt:[0x5a3420,0,.4,'#5a3420']};
 const shapeBox=()=>{const a=F.A/2,b=(F.shape==='round'?F.A:F.B)/2,p=SH[F.shape],box=[];for(let i=0;i<144;i++){const q=2*Math.PI*i/144,c=Math.cos(q),s=Math.sin(q);box.push([a*Math.sign(c)*Math.abs(c)**(2/p),b*Math.sign(s)*Math.abs(s)**(2/p)])}return box};
@@ -647,8 +699,297 @@ $('#up').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]
   Object.assign(TRY,{src:c,fx:.5,fy:.42,mm0:.5/(2*F.A+F.dbl),mm:.5/(2*F.A+F.dbl),tilt:0,marks:1});$('#tsz').value=100;$('#ttl').value=0;drawTryAll()};
  im.onerror=()=>URL.revokeObjectURL(u);im.src=u;e.target.value=''});
 $('#samp').onclick=()=>{trySample();drawTryAll()};
+/* Lens consultant: visual demos */
+const Lg=x=>x[st.lang==='kn'?1:0];
+const RNG=s=>()=>(s=s*16807%2147483647)/2147483647;
+const CS={cat:'material',id:'thick',split:.5,pw:-4,ia:'cr39',ib:'i167',tint:'grey',ph:'out',pt:0,uv:1,pg:'std',dirty:1,last:0};
+const OFF=[document.createElement('canvas'),document.createElement('canvas')];
+const lin=(g,x0,y0,x1,y1,cs)=>{const q=g.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));g.fillStyle=q};
+const glow=(g,x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+const mk=(W,H)=>{const d=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[c,g]};
+const blurOf=(src,k)=>{let a=src;for(let f=2;f<=k;f*=2){const b=document.createElement('canvas');b.width=Math.max(1,a.width/2|0);b.height=Math.max(1,a.height/2|0);b.getContext('2d').drawImage(a,0,0,b.width,b.height);a=b}const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,0,0,o.width,o.height);return o};
+const put=(g,c,W,H)=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,c.width,c.height);g.restore()};
+
+function pLake(g,W,H,pol){
+ const hz=H*.5,R=RNG(7);
+ lin(g,0,0,0,hz,pol?['#2c6fbd','#9bc7ea']:['#8db8df','#eef5fb']);g.fillRect(0,0,W,hz);
+ glow(g,W*.72,H*.1,H*.5,pol?'rgba(255,250,220,.45)':'rgba(255,252,235,.95)');
+ const ridge=(base,amp,col,seed,fr)=>{const r=RNG(seed);g.fillStyle=col;g.beginPath();g.moveTo(0,hz);for(let x=0;x<=W+1;x+=W/70)g.lineTo(x,base-amp*(.55+.45*Math.sin(x/W*fr+seed))-amp*.3*r());g.lineTo(W,hz);g.closePath();g.fill()};
+ const L=[[hz-H*.07,H*.22,pol?'#5a7cad':'#a3b7ce',3,7],[hz-H*.02,H*.12,pol?'#356650':'#81998a',11,13],[hz,H*.05,pol?'#1c3a26':'#566f5a',5,40]];
+ L.forEach(l=>ridge(...l));
+ lin(g,0,hz,0,H,pol?['#1b5a8b','#08304e']:['#7fa9c9','#507b9b']);g.fillRect(0,hz,W,H-hz);
+ g.save();g.globalAlpha=.35;g.translate(0,2*hz);g.scale(1,-1);g.beginPath();g.rect(0,0,W,hz);g.clip();L.forEach(l=>ridge(...l));g.restore();
+ g.strokeStyle=pol?'rgba(255,255,255,.1)':'rgba(255,255,255,.18)';g.lineWidth=1;
+ for(let i=0;i<160;i++){const y=hz+(H-hz)*R()**1.5,x=W*R(),w=5+40*(y-hz)/(H-hz)*R();g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y);g.stroke()}
+ g.fillStyle=pol?'#7a2a1c':'#a8604e';g.beginPath();g.moveTo(W*.28,H*.66);g.lineTo(W*.4,H*.66);g.lineTo(W*.38,H*.69);g.lineTo(W*.3,H*.69);g.fill();
+ g.fillStyle=pol?'#f1ece2':'#fbf7ef';g.beginPath();g.moveTo(W*.34,H*.66);g.lineTo(W*.34,H*.56);g.lineTo(W*.385,H*.655);g.fill();
+ g.fillStyle=pol?'#26331d':'#56633f';g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.8);g.quadraticCurveTo(W*.18,H*.76,W*.3,H*.9);g.quadraticCurveTo(W*.36,H*.97,W*.38,H);g.fill();
+ if(!pol){g.globalCompositeOperation='lighter';for(let i=0;i<520;i++){const t=R(),y=hz+(H-hz)*t,x=W*.72+(R()-.5)*W*(.15+.6*t),sz=.8+5*t*R();g.fillStyle=`rgba(255,246,220,${(.35+.6*R()).toFixed(2)})`;g.beginPath();g.ellipse(x,y,sz*2.4,sz*.6,0,0,7);g.fill()}
+  g.globalCompositeOperation='source-over';lin(g,0,hz,0,H,['rgba(255,255,255,.15)','rgba(255,255,255,.45)']);g.fillRect(0,hz,W,H-hz);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,W,H)}
+}
+function pStreet(g,W,H){
+ const hz=H*.6,vx=W*.5,R=RNG(21);
+ lin(g,0,0,0,hz,['#3f97e2','#cde6fa']);g.fillRect(0,0,W,hz);
+ glow(g,W*.84,H*.1,H*.4,'rgba(255,250,225,.95)');g.fillStyle='#fffdf2';g.beginPath();g.arc(W*.84,H*.1,H*.035,0,7);g.fill();
+ g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<4;i++){const x=W*(.08+.22*i),y=H*(.1+.06*R());for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+j*W*.025,y+(j%2)*5,W*.03,H*.025,0,0,7);g.fill()}}
+ const pal=['#d9c7a8','#c98f6b','#e8e1d2','#9fb3c2','#b86f52','#cfd6dc'];let x=0;
+ while(x<W){const w=W*(.06+.07*R()),h=H*(.15+.28*R());g.fillStyle=pal[R()*pal.length|0];g.fillRect(x,hz-h,w+1,h);g.fillStyle='rgba(0,0,0,.13)';g.fillRect(x+w*.8,hz-h,w*.2,h);
+  g.fillStyle='rgba(40,70,100,.5)';const c=w/5;for(let yy=hz-h+c;yy<hz-c*1.4;yy+=c*1.4)for(let xx=x+c*.6;xx<x+w-c;xx+=c*1.2)g.fillRect(xx,yy,c*.6,c*.8);x+=w}
+ g.fillStyle='#9a9ca0';g.beginPath();g.moveTo(0,H);g.lineTo(vx-W*.07,hz);g.lineTo(vx+W*.07,hz);g.lineTo(W,H);g.fill();
+ g.fillStyle='#47494e';g.beginPath();g.moveTo(W*.1,H);g.lineTo(vx-W*.035,hz);g.lineTo(vx+W*.035,hz);g.lineTo(W*.9,H);g.fill();
+ g.fillStyle='#f2f2ea';for(let i=0;i<9;i++){const t0=(i/9)**2,t1=((i+.45)/9)**2,y0=hz+(H-hz)*t0,y1=hz+(H-hz)*t1,w0=1+8*t0,w1=1+8*t1;g.beginPath();g.moveTo(vx-w0/2,y0);g.lineTo(vx+w0/2,y0);g.lineTo(vx+w1/2,y1);g.lineTo(vx-w1/2,y1);g.fill()}
+ [.25,.45,.7,1].forEach(t=>[-1,1].forEach(sd=>{const y=hz+(H-hz)*t*t,x=vx+sd*(W*.07+W*.5*t*t)*1.02,r=H*(.03+.12*t*t);
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x-sd*r*.6,y+r*.15,r*1.2,r*.25,0,0,7);g.fill();g.fillStyle='#5b3a24';g.fillRect(x-r*.08,y-r*1.4,r*.16,r*1.4);
+  ['#2f6b2f','#3f8a3a','#5aa84c'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(x+(i-1)*r*.25,y-r*1.6-i*r*.15,r*(.8-i*.15),0,7);g.fill()})}));
+}
+function pRoom(g,W,H){
+ lin(g,0,0,0,H*.72,['#f1e8da','#ddcfba']);g.fillRect(0,0,W,H*.72);lin(g,0,H*.72,0,H,['#a57c55','#6f4d33']);g.fillRect(0,H*.72,W,H*.28);
+ g.fillStyle='#fff';g.fillRect(W*.07,H*.12,W*.3,H*.42);lin(g,0,H*.14,0,H*.52,['#8ec2ec','#d8ecfa']);g.fillRect(W*.085,H*.14,W*.27,H*.38);
+ g.fillStyle='#6f9a5e';g.beginPath();g.ellipse(W*.18,H*.5,W*.08,H*.06,0,0,7);g.ellipse(W*.29,H*.51,W*.07,H*.05,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(W*.215,H*.14,W*.01,H*.38);g.fillRect(W*.085,H*.32,W*.27,H*.01);
+ g.fillStyle='#8f6b4a';g.fillRect(W*.55,H*.16,W*.16,H*.2);g.fillStyle='#c8d9c4';g.fillRect(W*.565,H*.18,W*.13,H*.16);g.fillStyle='#e7b86a';g.beginPath();g.arc(W*.63,H*.26,H*.04,0,7);g.fill();
+ g.fillStyle='#5c6f82';g.beginPath();g.roundRect(W*.48,H*.52,W*.42,H*.24,18);g.fill();g.fillStyle='#6f8498';g.beginPath();g.roundRect(W*.5,H*.47,W*.38,H*.12,16);g.fill();
+ g.fillStyle='#e9d9b5';[.56,.7].forEach(x=>{g.beginPath();g.roundRect(W*x,H*.5,W*.1,H*.09,10);g.fill()});
+ g.fillStyle='#333';g.fillRect(W*.43,H*.3,3,H*.45);g.fillStyle='#f3e3c0';g.beginPath();g.moveTo(W*.4,H*.3);g.lineTo(W*.46,H*.3);g.lineTo(W*.45,H*.22);g.lineTo(W*.41,H*.22);g.fill();glow(g,W*.43,H*.3,H*.22,'rgba(255,225,160,.35)');
+ g.fillStyle='#b5653f';g.fillRect(W*.08,H*.66,W*.07,H*.1);g.fillStyle='#3f7a3a';for(let i=0;i<7;i++){g.beginPath();g.ellipse(W*.115+Math.cos(i)*W*.03,H*.6-Math.sin(i*1.3)*H*.04,W*.012,H*.05,i,0,7);g.fill()}
+}
+function pNight(g,W,H,drv){
+ const hz=H*.52,vx=W*.5,R=RNG(5),lights=[];
+ lin(g,0,0,0,hz,['#03060d','#172240']);g.fillRect(0,0,W,hz);
+ g.fillStyle='#fff';for(let i=0;i<60;i++){g.globalAlpha=.3+.5*R();g.fillRect(W*R(),hz*.6*R(),1.2,1.2)}g.globalAlpha=1;
+ let x=0;while(x<W){const w=W*(.04+.06*R()),h=H*(.06+.16*R());g.fillStyle='#0a1020';g.fillRect(x,hz-h,w+1,h);g.fillStyle='rgba(255,210,120,.7)';for(let i=0;i<w*h/900;i++)g.fillRect(x+w*R(),hz-h*R(),2,3);x+=w}
+ g.fillStyle='#0d0f14';g.fillRect(0,hz,W,H-hz);g.fillStyle='#16181e';g.beginPath();g.moveTo(W*.05,H);g.lineTo(vx-W*.03,hz);g.lineTo(vx+W*.03,hz);g.lineTo(W*.95,H);g.fill();
+ g.fillStyle='rgba(230,230,210,.55)';for(let i=0;i<9;i++){const t0=(i/9)**2,t1=((i+.4)/9)**2,y0=hz+(H-hz)*t0,y1=hz+(H-hz)*t1;g.fillRect(vx-1-3*t0,y0,2+6*t0,y1-y0)}
+ [.15,.32,.55,.85].forEach(t=>[-1,1].forEach(s=>{const y=hz+(H-hz)*t*t,x=vx+s*(W*.04+W*.55*t*t),h=H*(.08+.5*t*t);g.strokeStyle='#2a2e38';g.lineWidth=1+3*t;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.lineTo(x-s*h*.15,y-h);g.stroke();lights.push([x-s*h*.15,y-h+2,2+5*t,'255,214,150'])}));
+ [[.25,.03],[.45,.05],[.75,.09]].forEach(([t,o])=>{const y=hz+(H-hz)*t*t,x=vx+W*o+W*.12*t*t,d=W*(.008+.05*t*t);g.fillStyle='#1c1f27';g.fillRect(x-d*1.4,y-d*.9,d*2.8+0,d*1.1);lights.push([x-d,y-d*.3,2+6*t,'240,245,255'],[x+d,y-d*.3,2+6*t,'240,245,255'])});
+ [[.2,-.04],[.4,-.07]].forEach(([t,o])=>{const y=hz+(H-hz)*t*t,x=vx+W*o-W*.1*t*t,d=W*(.008+.04*t*t);lights.push([x-d,y-d*.3,1.5+3*t,'255,60,50'],[x+d,y-d*.3,1.5+3*t,'255,60,50'])});
+ lights.forEach(([x,y,r,c])=>{glow(g,x,y,r*(drv?3:9),`rgba(${c},${drv?.3:.55})`);if(!drv){g.strokeStyle=`rgba(${c},.25)`;g.lineWidth=1.2;for(let j=0;j<10;j++){const a=j*Math.PI/5+.2,l=r*(9+8*R());g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}}g.fillStyle=`rgb(${c})`;g.beginPath();g.arc(x,y,r*.55,0,7);g.fill()});
+ if(!drv){lights.forEach(([x,y,r,c])=>glow(g,W-x*.9,H-y*.6,r*3,`rgba(${c},.12)`));g.fillStyle='rgba(255,230,190,.07)';g.fillRect(0,0,W,H)}
+}
+function pDesk(g,W,H,bc){
+ lin(g,0,0,0,H,['#151b2a','#0b0e16']);g.fillRect(0,0,W,H);
+ g.fillStyle='#4a3424';g.beginPath();g.moveTo(0,H*.78);g.lineTo(W,H*.72);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+ const sx=W*.24,sy=H*.14,sw=W*.52,sh=H*.46;
+ g.globalCompositeOperation='lighter';glow(g,W*.5,H*.38,W*.6,'rgba(90,130,255,.35)');g.globalCompositeOperation='source-over';
+ g.fillStyle='#111';g.beginPath();g.roundRect(sx-10,sy-10,sw+20,sh+20,10);g.fill();g.fillStyle='#f4f7ff';g.fillRect(sx,sy,sw,sh);
+ g.fillStyle='#2856d6';g.fillRect(sx,sy,sw,sh*.1);g.fillStyle='#e1e9ff';g.fillRect(sx,sy+sh*.1,sw*.22,sh*.9);
+ lin(g,sx+sw*.27,0,sx+sw*.95,0,['#4f86ff','#9ad0ff']);g.fillRect(sx+sw*.27,sy+sh*.16,sw*.68,sh*.32);
+ g.fillStyle='#b7c1d6';for(let i=0;i<6;i++)g.fillRect(sx+sw*.27,sy+sh*(.54+i*.07),sw*(.4+.25*((i*7)%5)/5),sh*.03);
+ g.fillStyle='#8b919b';g.beginPath();g.moveTo(sx-20,sy+sh+12);g.lineTo(sx+sw+20,sy+sh+12);g.lineTo(sx+sw+70,H*.8);g.lineTo(sx-70,H*.8);g.fill();
+ g.fillStyle='#22252c';g.beginPath();g.roundRect(W*.82,H*.66,W*.08,H*.2,8);g.fill();g.fillStyle='#d9e6ff';g.fillRect(W*.827,H*.68,W*.066,H*.16);
+ if(bc){g.globalCompositeOperation='multiply';g.fillStyle='rgba(255,224,165,.6)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+ else{g.globalCompositeOperation='screen';g.fillStyle='rgba(60,100,255,.2)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+}
+function pProg(g,W,H){
+ g.save();g.beginPath();g.rect(0,0,W,H*.44);g.clip();pStreet(g,W,H*.44);g.restore();
+ lin(g,0,H*.44,0,H*.72,['#ece5d9','#d8cdbb']);g.fillRect(0,H*.44,W,H*.28);
+ g.fillStyle='#1a1d24';g.beginPath();g.roundRect(W*.3,H*.46,W*.4,H*.2,8);g.fill();g.fillStyle='#f6f8fc';g.fillRect(W*.31,H*.47,W*.38,H*.18);
+ g.fillStyle='#2856d6';g.font=`700 ${Math.max(10,H*.03)}px Lexend,sans-serif`;g.fillText('Quarterly sales report',W*.33,H*.51);
+ g.fillStyle='#8a93a6';for(let i=0;i<5;i++)g.fillRect(W*.33,H*(.535+i*.022),W*(.2+.12*(i%3)/3),H*.009);
+ g.fillStyle='#2b2f37';g.fillRect(W*.49,H*.66,W*.02,H*.05);
+ lin(g,0,H*.72,0,H,['#b88b5e','#8a6440']);g.fillRect(0,H*.72,W,H*.28);
+ g.fillStyle='#fbf8f1';g.beginPath();g.moveTo(W*.27,H*.76);g.lineTo(W*.5,H*.78);g.lineTo(W*.73,H*.76);g.lineTo(W*.75,H*.99);g.lineTo(W*.5,H);g.lineTo(W*.25,H*.99);g.fill();
+ g.strokeStyle='rgba(0,0,0,.15)';g.beginPath();g.moveTo(W*.5,H*.78);g.lineTo(W*.5,H);g.stroke();
+ g.fillStyle='#3a3a3a';g.font=`${Math.max(8,H*.018)}px Georgia,serif`;const words='Reading should feel easy and clear at every distance with the right lens';
+ for(let i=0;i<7;i++){g.fillText(words.slice((i*9)%20,(i*9)%20+34),W*.29,H*(.81+i*.025));g.fillText(words.slice((i*5)%25,(i*5)%25+34),W*.52,H*(.81+i*.025))}
+}
+function lensDisc(g,W,H,base,fx){
+ const cx=W/2,cy=H/2,r=Math.min(W,H)*.4;
+ put(g,base.blur,W,H);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,W,H);
+ g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();put(g,base.sharp,W,H);if(fx)fx(g,cx,cy,r);
+ const q=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);q.addColorStop(.2,'rgba(255,255,255,0)');q.addColorStop(.32,'rgba(255,255,255,.18)');q.addColorStop(.42,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(cx-r,cy-r,2*r,2*r);g.restore();
+ g.lineWidth=r*.06;g.strokeStyle='#1d1f24';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(cx,cy,r*.97,3.6,4.6);g.stroke();
+}
+const SCN={};
+function scn(W,H){const k=W+'x'+H;if(SCN.k!==k){const[a,ga]=mk(W,H);pStreet(ga,W,H);SCN.k=k;SCN.sharp=a;SCN.blur=blurOf(a,8)}return SCN}
+
+const HEAD='M -105 -95 C -60 -150 0 -140 8 -95 C 14 -70 16 -40 14 -22 C 12 -14 9 -9 9 -5 C 14 8 26 22 34 31 C 37 34 35 39 29 40 C 25 41 21 41 19 43 C 21 48 25 52 25 55 C 24 58 21 60 19 61 C 22 63 23 68 21 72 C 18 76 13 79 13 83 C 13 90 20 96 19 102 C 18 110 10 116 0 117 C -12 118 -22 120 -26 128 C -28 140 -28 160 -30 190 L -108 190 C -100 150 -98 110 -100 80 C -118 50 -128 0 -125 -40 C -122 -70 -115 -90 -105 -95 Z';
+function drawProfile(g,x0,y0,s,dir,v){
+ g.save();g.translate(x0,y0);g.scale(s*dir,s);g.lineCap='round';
+ const hair=v?'#2a1a10':'#17110c';
+ if(v){g.fillStyle=hair;g.fill(new Path2D('M 10 -92 C 6 -136 -72 -160 -118 -108 C -152 -60 -146 70 -118 190 L -56 190 C -78 120 -86 60 -88 20 Z'))}
+ g.fillStyle=v?'#2c5d8f':'#3b4552';g.fill(new Path2D('M -150 176 C -100 166 -50 166 -24 172 L -6 200 L -160 200 Z'));
+ const sk=g.createLinearGradient(-130,0,40,0);sk.addColorStop(0,v?'#b67a55':'#a46c49');sk.addColorStop(1,v?'#e3ae88':'#d39a72');g.fillStyle=sk;g.fill(new Path2D(HEAD));
+ g.fillStyle='rgba(60,30,15,.16)';g.fill(new Path2D('M 0 117 C -12 118 -22 120 -26 128 L -30 160 C -20 140 -10 126 0 117 Z'));
+ g.strokeStyle='rgba(90,50,30,.22)';g.lineWidth=1.6;g.stroke(new Path2D('M -70 48 C -58 82 -30 106 4 112'));
+ g.fillStyle=v?'#cf9670':'#bf855f';g.beginPath();g.ellipse(-78,12,13,27,-.15,0,7);g.fill();g.strokeStyle='rgba(90,45,25,.45)';g.lineWidth=1.4;g.stroke(new Path2D('M -72 -10 C -63 0 -65 22 -75 33'));
+ g.fillStyle=hair;g.fill(new Path2D(v?'M 14 -86 C 12 -132 -60 -162 -112 -116 C -140 -90 -140 -40 -124 0 C -112 -30 -100 -50 -84 -62 C -60 -76 -30 -86 14 -86 Z':'M 12 -88 C 10 -128 -50 -158 -108 -118 C -136 -92 -138 -30 -116 18 C -110 -10 -104 -34 -96 -48 C -76 -62 -50 -76 -20 -84 C -4 -88 6 -88 12 -88 Z'));
+ if(!v)g.fill(new Path2D('M -68 -32 L -59 -32 L -61 6 L -68 4 Z'));
+ g.strokeStyle=hair;g.lineWidth=v?2.2:3.2;g.stroke(new Path2D('M -22 -15 Q -8 -22 8 -17'));
+ g.strokeStyle='rgba(90,50,30,.35)';g.lineWidth=.6;g.stroke(new Path2D('M -14 -8 Q -6 -13 1 -6'));
+ g.fillStyle='#f3ece6';g.fill(new Path2D('M -12 -3 Q -5 -8 .5 -1.5 Q -4 4 -11 3 Z'));
+ g.fillStyle='#3a2416';g.beginPath();g.ellipse(-1.3,-1,1.5,3.4,0,0,7);g.fill();
+ g.strokeStyle='#22140b';g.lineWidth=.9;g.stroke(new Path2D('M -13 -4 Q -5 -9.5 1 -1.8'));
+ g.lineWidth=.45;for(let i=0;i<6;i++){const x=-10+i*2.1,y=-6.6+i*.9*(i>3?1.3:.4);g.beginPath();g.moveTo(x,y);g.lineTo(x+2.4,y-2.2+i*.2);g.stroke()}
+ g.strokeStyle='rgba(90,50,30,.5)';g.lineWidth=.5;g.stroke(new Path2D('M -11 3.2 Q -4 5 .3 1.2'));
+ g.fillStyle='rgba(70,35,20,.45)';g.beginPath();g.ellipse(23,37.5,3.2,1.5,.3,0,7);g.fill();g.strokeStyle='rgba(90,50,30,.35)';g.lineWidth=.8;g.stroke(new Path2D('M 18 30 C 14 34 15 39 20 40'));
+ g.fillStyle=v?'#b5585a':'#a25f56';g.fill(new Path2D('M 21 50 C 24 52 25.5 54 25 56 C 23 59 21 60 19 61 L 18 60 C 20 57 21 53 21 50 Z'));g.fill(new Path2D('M 19 61.5 C 22 63 23 67 21.5 71 C 19 73 16 73 15 72 C 17 69 18 65 19 61.5 Z'));
+ g.restore();
+}
+function silh(r){const o=[];for(let y=-r.b+.25;y<=r.b-.25;y+=.5){const xr=r.a*Math.max(0,1-Math.abs(y/r.b)**r.p)**(1/r.p);let a=1e9,b=-1e9;for(let i=0;i<=24;i++){const X=-xr+2*xr*i/24-r.ox,Y=y-r.oy,zf=r.zf(X,Y),zb=zf+r.th(X,Y);if(zf<a)a=zf;if(zb>b)b=zb}o.push([y,a,b])}return o}
+function sidePts(r){const S=silh(r),th=8*Math.PI/180,c=Math.cos(th),s=Math.sin(th),rot=(x,y)=>[12+(x-12)*c-y*s,(x-12)*s+y*c];const f=S.map(([y,a])=>rot(12+r.tc-a,-y)),b=S.map(([y,,z])=>rot(12+r.tc-z,-y)).reverse();let mi=0;S.forEach((q,i)=>{if(q[2]-q[1]>S[mi][2]-S[mi][1])mi=i});return{pts:f.concat(b),w:S[mi][2]-S[mi][1],at:[(f[mi][0]+b[S.length-1-mi][0])/2,f[mi][1]]}}
+function lensPath(g,P){g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
+function glassFill(g,P){lensPath(g,P);g.fillStyle='rgba(170,222,238,.55)';g.fill();g.lineWidth=.35;g.strokeStyle='rgba(255,255,255,.95)';g.stroke();g.lineWidth=.18;g.strokeStyle='rgba(30,90,110,.9)';g.stroke()}
+function thkCalc(id){const m=MATS.find(x=>x.id===id),rx=CS.pw==='rx'?RX.R:{s:CS.pw,c:0,ax:180,pd:(F.A+F.dbl)/2,pr:0,pb:'in'};return{m,r:calc(rx,m,F,'R'),rx}}
+
+const DEM={
+ thick:{cat:'material',t:['Thickness','ದಪ್ಪ'],b:[['Higher index bends light more, so the same power needs a thinner lens.','ಹೆಚ್ಚಿನ ಇಂಡೆಕ್ಸ್ ಬೆಳಕನ್ನು ಹೆಚ್ಚು ಬಾಗಿಸುತ್ತದೆ; ಅದೇ ಪವರ್‌ಗೆ ತೆಳು ಲೆನ್ಸ್ ಸಾಕು.'],['Thin edges look neater in the frame and from the side.','ತೆಳು ಅಂಚು ಫ್ರೇಮ್‌ನಲ್ಲಿ ಮತ್ತು ಪಕ್ಕದಿಂದ ಅಂದವಾಗಿ ಕಾಣುತ್ತದೆ.'],['Lighter lenses sit comfortably on the nose all day.','ಹಗುರ ಲೆನ್ಸ್ ದಿನವಿಡೀ ಮೂಗಿನ ಮೇಲೆ ಆರಾಮವಾಗಿರುತ್ತದೆ.']],
+  ctl(){const pw=[-2,-4,-6,-8,-10,2,4,6].map(p=>chip('pw',p,(p>0?'+':'−')+Math.abs(p).toFixed(2))).join('')+chip('pw','rx',Lg(['Customer Rx','ಗ್ರಾಹಕರ ಪವರ್']));const ix=k=>visM().map(m=>chip(k,m.id,m.nm.split(' ')[0])).join('');
+   return `<div class="cg"><span class="lab">${Lg(['Power','ಪವರ್'])}</span>${pw}</div><div class="cg"><span class="lab">A</span>${ix('ia')}</div><div class="cg"><span class="lab">B</span>${ix('ib')}</div>`},
+  info(){const A=thkCalc(CS.ia),B=thkCalc(CS.ib),card=(k,o)=>`<div class="ic"><b>${k} · ${esc(o.m.nm)}</b>`+(o.r.ok?`<span class="big">${f1(Math.max(o.r.emax,o.r.tc))} mm</span>${t('ct')} ${f1(o.r.tc)} · ${t('edge')} ${f1(o.r.emax)} mm · ${f1(o.r.wt*2)} g`:`<span>${t('lent')}</span>`)+'</div>';
+   let d='';if(A.r.ok&&B.r.ok){const a=Math.max(A.r.emax,A.r.tc),b=Math.max(B.r.emax,B.r.tc),p=Math.round((1-b/a)*100),w=Math.round((1-B.r.wt/A.r.wt)*100);d=`<div class="ic hl"><b>B ${Lg(['vs','ಮತ್ತು'])} A</b><span class="big">${p>0?p+'% '+Lg(['thinner','ತೆಳು']):Math.abs(p)+'% '+Lg(['thicker','ದಪ್ಪ'])}</span>${w>0?w+'% '+Lg(['lighter','ಹಗುರ']):Math.abs(w)+'% '+Lg(['heavier','ಭಾರ'])}</div>`}
+   const rx=A.rx;return `<p class="note">${Lg(['Power','ಪವರ್'])} ${f2(rx.s)}${rx.c?' / '+f2(rx.c)+' × '+rx.ax:''} · ${t(F.shape)} ${F.A}□${F.dbl} · ${Lg(['Drawn to true scale; circles zoom into the thickest part.','ನಿಜವಾದ ಅಳತೆಯಲ್ಲಿ; ವೃತ್ತದಲ್ಲಿ ಅತಿ ದಪ್ಪ ಭಾಗ ದೊಡ್ಡದಾಗಿ.'])}</p><div class="ics">${card('A',A)}${card('B',B)}${d}</div>`},
+  draw(g,W,H){
+   lin(g,0,0,0,H,['#fbfcfd','#e6ebef']);g.fillRect(0,0,W,H);
+   const port=W/H<1.1,s=port?Math.min(H/2/300,W/230):Math.min(H/330,W/430),pos=port?[[W*.5,H*.27,1,0],[W*.5,H*.77,1,1]]:[[W*.32,H*.47,1,0],[W*.68,H*.47,-1,1]];
+   const res=[thkCalc(CS.ia),thkCalc(CS.ib)],sp=res.map(o=>o.r.ok?sidePts(o.r):null),mw=Math.max(6,...sp.filter(Boolean).map(q=>q.w));
+   const Rm=port?Math.min(W*.2,H*.11):Math.min(W*.1,H*.16),mag=Rm*1.5/Math.max(10,mw*1.6);
+   pos.forEach(([x0,y0,dir,v],k)=>{
+    drawProfile(g,x0,y0,s,dir,v);const q=sp[k];
+    g.save();g.translate(x0,y0);g.scale(s*dir,s);
+    g.strokeStyle='#1f2228';g.lineWidth=2.2;g.beginPath();g.moveTo(10,-14);g.quadraticCurveTo(-40,-16,-74,-12);g.quadraticCurveTo(-84,-8,-86,4);g.stroke();
+    if(q){glassFill(g,q.pts)}g.restore();
+    const mx=port?W*.84:W*.5+(k?1:-1)*(Rm+10),my=port?y0-H*.08:H*.2;
+    if(q){const lx=x0+dir*q.at[0]*s,ly=y0+q.at[1]*s;g.strokeStyle='rgba(194,18,122,.6)';g.lineWidth=1.2;g.setLineDash([4,4]);g.beginPath();g.moveTo(lx,ly);g.lineTo(mx,my);g.stroke();g.setLineDash([]);
+     g.save();g.beginPath();g.arc(mx,my,Rm,0,7);g.fillStyle='#fff';g.fill();g.clip();
+     g.strokeStyle='rgba(10,61,145,.08)';g.lineWidth=1;for(let i=-30;i<=30;i++){const gx=mx+i*mag,gy=my+i*mag;g.strokeStyle=i%5?'rgba(10,61,145,.07)':'rgba(10,61,145,.18)';g.beginPath();g.moveTo(gx,my-Rm);g.lineTo(gx,my+Rm);g.moveTo(mx-Rm,gy);g.lineTo(mx+Rm,gy);g.stroke()}
+     g.translate(mx,my);g.scale(mag*dir,mag);g.translate(-q.at[0],-q.at[1]);glassFill(g,q.pts);g.restore();
+     g.strokeStyle='#0a3d91';g.lineWidth=3;g.beginPath();g.arc(mx,my,Rm,0,7);g.stroke();
+     const tx=`${res[k].m.nm.split(' ')[0]} · ${f1(q.w)} mm`;g.font='600 14px Lexend,sans-serif';const tw=g.measureText(tx).width+16;g.fillStyle='#0a3d91';g.beginPath();g.roundRect(mx-tw/2,my+Rm-12,tw,24,12);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(tx,mx,my+Rm+5);g.textAlign='start'}
+    g.font='700 15px Lexend,sans-serif';const lb=(k?'B':'A')+' · '+res[k].m.nm,lw=g.measureText(lb).width+20,lx=port||!k?10:W-10-lw,ly=port?y0-H*.2-19:8;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect?g.roundRect(lx,ly,lw,28,8):g.rect(lx,ly,lw,28);g.fill();g.fillStyle='#0b1a26';g.textBaseline='middle';g.fillText(lb,lx+10,ly+14);g.textBaseline='alphabetic';
+   });
+  }},
+ uv:{cat:'material',anim:1,t:['UV protection','UV ರಕ್ಷಣೆ'],b:[['UV400 lenses block UVA and UVB rays up to 400 nm.','UV400 ಲೆನ್ಸ್ 400 nm ವರೆಗಿನ UVA ಮತ್ತು UVB ಕಿರಣಗಳನ್ನು ತಡೆಯುತ್ತದೆ.'],['Long-term UV exposure is linked to cataract and damage to the skin around the eyes.','ದೀರ್ಘಕಾಲ UV ಬಿಸಿಲು ಕ್ಯಾಟರಾಕ್ಟ್ ಮತ್ತು ಕಣ್ಣಿನ ಸುತ್ತಲಿನ ಚರ್ಮದ ಹಾನಿಗೆ ಸಂಬಂಧಿಸಿದೆ.'],['Even a fully clear lens can carry UV400 protection.','ಸಂಪೂರ್ಣ ಪಾರದರ್ಶಕ ಲೆನ್ಸ್‌ನಲ್ಲೂ UV400 ರಕ್ಷಣೆ ಇರಬಹುದು.']],
+  ctl(){return `<div class="cg">${chip('uv',0,Lg(['Plain lens','ಸಾಮಾನ್ಯ ಲೆನ್ಸ್']))}${chip('uv',1,'UV400')}</div>`},
+  draw(g,W,H,now){
+   lin(g,0,0,0,H,['#9fd0f5','#eef7fd']);g.fillRect(0,0,W,H);const sx=W*.86,sy=H*.14;glow(g,sx,sy,H*.45,'rgba(255,240,190,.95)');g.fillStyle='#fff6d6';g.beginPath();g.arc(sx,sy,H*.06,0,7);g.fill();
+   const s=Math.min(H/300,W/330),x0=W*.42,y0=H*.5;drawProfile(g,x0,y0,s,1,0);
+   const lx=x0+14*s,T=(now/1000)%1;
+   g.save();g.translate(x0,y0);g.scale(s,s);g.strokeStyle='#1f2228';g.lineWidth=2.2;g.beginPath();g.moveTo(10,-14);g.quadraticCurveTo(-40,-16,-74,-12);g.stroke();
+   g.fillStyle=CS.uv?'rgba(150,120,230,.45)':'rgba(170,222,238,.55)';g.beginPath();g.ellipse(14,0,2.6,19,-.14,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=.4;g.stroke();g.restore();
+   for(let i=0;i<7;i++){const ty=y0+(i-3)*5.5*s,ex=CS.uv||i%2?lx:x0,ey=CS.uv||i%2?ty:y0-1*s,dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy),n=Math.floor(L/18);
+    g.strokeStyle='rgba(122,58,220,.85)';g.lineWidth=2.2;g.beginPath();for(let j=0;j<=n*4;j++){const u=j/(n*4),px=sx+dx*u,py=sy+dy*u,w=Math.sin((u*L/18+T)*Math.PI*2)*4;g.lineTo(px-dy/L*w,py+dx/L*w)}g.stroke();
+    if(CS.uv||i%2){g.fillStyle='rgba(122,58,220,.9)';g.beginPath();g.arc(ex,ey,3,0,7);g.fill()}}
+   if(!CS.uv)glow(g,x0-2*s,y0,10*s,'rgba(255,60,60,.45)');
+   const bx=W*.06,by=H*.86,bw=W*.88,bh=H*.05,nm=v=>bx+bw*(v-280)/(780-280);
+   const sp=g.createLinearGradient(bx,0,bx+bw,0);[[280,'#3b1466'],[400,'#7a3adc'],[450,'#2f5bff'],[520,'#2fbf5a'],[580,'#f0d23a'],[640,'#f08a2a'],[780,'#c81e1e']].forEach(([v,c])=>sp.addColorStop((v-280)/500,c));
+   g.fillStyle=sp;g.fillRect(bx,by,bw,bh);const cut=CS.uv?400:355;g.fillStyle='rgba(10,12,20,.75)';g.fillRect(bx,by,nm(cut)-bx,bh);
+   g.fillStyle='#0b1a26';g.font='13px Lexend,sans-serif';[[280,'280'],[315,'UVB | UVA'],[400,'400 nm'],[780,'780']].forEach(([v,l],i)=>{g.textAlign=i===3?'end':'start';g.fillText(l,nm(v)+(i?2:0),by-6)});g.textAlign='start';
+   g.font='600 14px Lexend,sans-serif';g.fillText(Lg(CS.uv?['UV400: blocks 100% of UV','UV400: 100% UV ತಡೆಯುತ್ತದೆ']:['Plain lens: some UVA passes to the eye','ಸಾಮಾನ್ಯ ಲೆನ್ಸ್: ಕೆಲವು UVA ಕಣ್ಣಿಗೆ ತಲುಪುತ್ತದೆ']),bx,by+bh+18);
+  }},
+ blue:{cat:'material',split:1,lab:[['Ordinary lens','ಸಾಮಾನ್ಯ ಲೆನ್ಸ್'],['Blue cut','ಬ್ಲೂ ಕಟ್']],t:['Blue cut','ಬ್ಲೂ ಕಟ್'],b:[['Filters part of the harsh blue-violet light from phones, laptops and LED lights.','ಫೋನ್, ಲ್ಯಾಪ್‌ಟಾಪ್, LED ಬೆಳಕಿನ ಕಠಿಣ ನೀಲಿ-ನೇರಳೆ ಬೆಳಕಿನ ಭಾಗವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.'],['Screens look calmer with less glare.','ಸ್ಕ್ರೀನ್ ಹೊಳಪು ಕಡಿಮೆ, ನೋಟ ಆರಾಮ.'],['Suits long hours of screen work.','ದೀರ್ಘ ಸಮಯ ಸ್ಕ್ರೀನ್ ಕೆಲಸಕ್ಕೆ ಸೂಕ್ತ.']],draw:(g,W,H,m)=>pDesk(g,W,H,m)},
+ pol:{cat:'material',split:1,lab:[['Ordinary lens','ಸಾಮಾನ್ಯ ಲೆನ್ಸ್'],['Polarised','ಪೋಲರೈಸ್ಡ್']],t:['Polarised','ಪೋಲರೈಸ್ಡ್'],b:[['Removes glare reflected from water, roads and car bonnets.','ನೀರು, ರಸ್ತೆ, ಕಾರಿನ ಮೇಲಿನ ಪ್ರತಿಫಲಿತ ಹೊಳಪನ್ನು ತೆಗೆಯುತ್ತದೆ.'],['Colours look richer and the eyes relax.','ಬಣ್ಣಗಳು ಸ್ಪಷ್ಟ, ಕಣ್ಣಿಗೆ ಆರಾಮ.'],['Ideal for driving, travel and outdoor work.','ಡ್ರೈವಿಂಗ್, ಪ್ರಯಾಣ, ಹೊರಾಂಗಣ ಕೆಲಸಕ್ಕೆ ಉತ್ತಮ.']],draw:(g,W,H,m)=>pLake(g,W,H,m)},
+ photo:{cat:'material',anim:1,t:['Photochromic','ಫೋಟೋಕ್ರೋಮಿಕ್'],b:[['Clear indoors, darkens in sunlight within about a minute.','ಒಳಗೆ ಪಾರದರ್ಶಕ; ಬಿಸಿಲಿನಲ್ಲಿ ಸುಮಾರು ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಕಪ್ಪಾಗುತ್ತದೆ.'],['One pair works as both spectacles and sunglasses.','ಒಂದೇ ಕನ್ನಡಕ ಸಾಮಾನ್ಯ ಮತ್ತು ಸನ್‌ಗ್ಲಾಸ್ ಎರಡೂ.'],['Clears again a few minutes after going indoors. Demo runs faster than real life.','ಒಳಗೆ ಬಂದ ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಮತ್ತೆ ಪಾರದರ್ಶಕ. ಡೆಮೋ ನಿಜಕ್ಕಿಂತ ವೇಗ.']],
+  ctl(){return `<div class="cg">${chip('ph','in',Lg(['Indoors','ಒಳಗೆ']))}${chip('ph','out',Lg(['Outdoors in sun','ಹೊರಗೆ ಬಿಸಿಲು']))}</div>`},
+  draw(g,W,H,now){const dt=Math.min(.1,(now-(CS.last||now))/1000);CS.last=now;const tg=CS.ph==='out'?.85:0,tau=CS.ph==='out'?1.2:2.6;CS.pt+=(tg-CS.pt)*(1-Math.exp(-dt/tau));
+   const k=W+'x'+H;if(CS.pk!==k){const[a,ga]=mk(W,H);pStreet(ga,W,H);const[b,gb]=mk(W,H);pRoom(gb,W,H);CS.pk=k;CS.pa=a;CS.pb=b}
+   put(g,CS.ph==='out'?CS.pa:CS.pb,W,H);
+   const cy=H*.5,lw=Math.min(W*.36,H*.75*1.3),lh=lw*.72,gap=lw*.22,box=[[-1],[1]];
+   box.forEach(([s])=>{const cx=W/2+s*(gap/2+lw/2);g.save();g.beginPath();g.roundRect(cx-lw/2,cy-lh/2,lw,lh,lh*.32);g.clip();
+    g.fillStyle=`rgba(46,40,36,${(CS.pt*.82).toFixed(3)})`;g.fillRect(0,0,W,H);const q=g.createLinearGradient(cx-lw/2,cy-lh/2,cx+lw/2,cy+lh/2);q.addColorStop(.15,'rgba(255,255,255,0)');q.addColorStop(.3,'rgba(255,255,255,.18)');q.addColorStop(.45,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(cx-lw/2,cy-lh/2,lw,lh);g.restore();
+    g.lineWidth=lw*.06;g.strokeStyle='#1b1b1e';g.beginPath();g.roundRect(cx-lw/2,cy-lh/2,lw,lh,lh*.32);g.stroke()});
+   g.lineWidth=lw*.05;g.beginPath();g.moveTo(W/2-gap/2-4,cy-lh*.25);g.quadraticCurveTo(W/2,cy-lh*.42,W/2+gap/2+4,cy-lh*.25);g.stroke();
+   const p=Math.round(CS.pt/.85*100);g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.roundRect(14,H-50,220,36,10);g.fill();g.fillStyle='#fff';g.font='600 14px Lexend,sans-serif';g.fillText(Lg(['Lens darkness','ಲೆನ್ಸ್ ಕಪ್ಪು'])+` ${p}%`,26,H-27);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(150,H-36,74,8);g.fillStyle='#ffd84a';g.fillRect(150,H-36,74*p/100,8);
+  }},
+ tint:{cat:'material',split:1,lab:[['No tint','ಟಿಂಟ್ ಇಲ್ಲ'],['Sun tint','ಸನ್ ಟಿಂಟ್']],t:['Sun tint','ಸನ್ ಟಿಂಟ್'],b:[['Grey keeps colours true.','ಬೂದು ಬಣ್ಣಗಳನ್ನು ನೈಜವಾಗಿಡುತ್ತದೆ.'],['Brown raises contrast; green balances both.','ಕಂದು ಕಾಂಟ್ರಾಸ್ಟ್ ಹೆಚ್ಚಿಸುತ್ತದೆ; ಹಸಿರು ಎರಡನ್ನೂ ಸಮತೋಲನ ಮಾಡುತ್ತದೆ.'],['Gradient is dark at the top and light at the bottom, handy for driving.','ಗ್ರೇಡಿಯಂಟ್ ಮೇಲೆ ಕಪ್ಪು, ಕೆಳಗೆ ತಿಳಿ; ಡ್ರೈವಿಂಗ್‌ಗೆ ಅನುಕೂಲ.']],
+  ctl(){return `<div class="cg">${[['grey',['Grey','ಬೂದು']],['brown',['Brown','ಕಂದು']],['green',['Green','ಹಸಿರು']],['grad',['Gradient','ಗ್ರೇಡಿಯಂಟ್']]].map(([k,l])=>chip('tint',k,Lg(l))).join('')}</div>`},
+  draw(g,W,H,m){pStreet(g,W,H);if(!m){g.fillStyle='rgba(255,255,240,.1)';g.fillRect(0,0,W,H);return}g.globalCompositeOperation='multiply';
+   if(CS.tint==='grad')lin(g,0,0,0,H,['#555555','#8a8a8a','#f4f4f4']);else g.fillStyle={grey:'#6c6c6c',brown:'#9a6a40',green:'#5f7a56'}[CS.tint];g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+   if(CS.tint==='brown'){g.globalCompositeOperation='overlay';g.fillStyle='rgba(120,70,30,.25)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}}},
+ drive:{cat:'material',split:1,lab:[['Ordinary lens','ಸಾಮಾನ್ಯ ಲೆನ್ಸ್'],['Driving lens','ಡ್ರೈವಿಂಗ್ ಲೆನ್ಸ್']],t:['Driving','ಡ್ರೈವಿಂಗ್'],b:[['Cuts headlight glare and halos at night.','ರಾತ್ರಿ ಹೆಡ್‌ಲೈಟ್ ಹೊಳಪು ಮತ್ತು ಹ್ಯಾಲೋ ಕಡಿಮೆ.'],['Anti-reflection on both sides removes ghost images.','ಎರಡೂ ಬದಿ AR ಕೋಟಿಂಗ್‌ನಿಂದ ನೆರಳು ಚಿತ್ರಗಳು ಇಲ್ಲ.'],['Sharper contrast on the road.','ರಸ್ತೆ ಹೆಚ್ಚು ಸ್ಪಷ್ಟ.']],draw:(g,W,H,m)=>pNight(g,W,H,m)},
+ asph:{cat:'design',split:1,lab:[['Spherical','ಸ್ಫೆರಿಕಲ್'],['Aspheric','ಆಸ್ಫೆರಿಕ್']],t:['Aspheric','ಆಸ್ಫೆರಿಕ್'],b:[['Flatter and thinner than a spherical lens.','ಸ್ಫೆರಿಕಲ್‌ಗಿಂತ ಚಪ್ಪಟೆ ಮತ್ತು ತೆಳು.'],['Clearer view towards the edges of the lens.','ಲೆನ್ಸ್‌ನ ಅಂಚಿನ ಕಡೆ ಹೆಚ್ಚು ಸ್ಪಷ್ಟ ನೋಟ.'],['Eyes look more natural to others.','ಇತರರಿಗೆ ಕಣ್ಣು ಸಹಜವಾಗಿ ಕಾಣುತ್ತದೆ.']],
+  ctl(){return `<div class="cg"><span class="lab">${Lg(['Power','ಪವರ್'])}</span>${[-2,-4,-6,-8,2,4,6].map(p=>chip('pw',p,(p>0?'+':'−')+Math.abs(p).toFixed(2))).join('')}</div>`},
+  draw(g,W,H,m){
+   const k=W+'x'+H;if(CS.ak!==k){const[a,ga]=mk(W,H);ga.fillStyle='#fbfaf6';ga.fillRect(0,0,W,H);ga.strokeStyle='rgba(10,61,145,.15)';for(let x=0;x<W;x+=24){ga.beginPath();ga.moveTo(x,0);ga.lineTo(x,H);ga.stroke()}for(let y=0;y<H;y+=24){ga.beginPath();ga.moveTo(0,y);ga.lineTo(W,y);ga.stroke()}
+    ga.fillStyle='#1b2430';ga.textAlign='center';let y=H*.12;'E|F P|T O Z|L P E D|P E C F D|E D F C Z P|F E L O P Z D|D E F P O T E C'.split('|').forEach((r,i)=>{const z=H*.11*.8**i;y+=z*1.15+4;ga.font=`700 ${z}px Lexend,sans-serif`;ga.fillText(r,W/2,y)});CS.ak=k;CS.as=a;CS.ab=[blurOf(a,2),blurOf(a,4),blurOf(a,8)]}
+   const cx=W/2,cy=H*.46,r=Math.min(W,H)*.4,pw=CS.pw==='rx'?-4:CS.pw,M=1/(1-.015*pw);
+   put(g,CS.as,W,H);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,0,W,H);
+   const rings=m?[[.78,0],[.9,1]]:[[.5,0],[.66,1],[.82,2]];
+   const draw=(c,mm)=>{g.save();g.translate(cx,cy);g.scale(mm,mm);g.translate(-cx,-cy);put(g,c,W,H);g.restore()};
+   g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();draw(CS.as,M);g.restore();
+   rings.forEach(([f,b],i)=>{g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.arc(cx,cy,r*f,0,7,true);g.clip();draw(CS.ab[b],M*(1+(m?.01:.035)*(i+1)*Math.sign(pw)));g.restore()});
+   g.lineWidth=r*.05;g.strokeStyle='#1d1f24';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+   const md=MATS.find(x=>x.id==='i160'),rr=calc({s:pw,c:0,ax:180,pd:(F.A+F.dbl)/2,pr:0,pb:'in'},md,{...F,design:m?'asph':'sph'},'R');
+   if(rr.ok){const P=rr.h,bw=Math.min(W*.42,300),bh=86,bx=m?W-bw-12:12,by=H-bh-12,u0=P[0][0],u1=P[P.length-1][0],z0=Math.min(...P.map(q=>q[1])),z1=Math.max(...P.map(q=>q[2])),sc=Math.min((bw-20)/(u1-u0),(bh-34)/(z1-z0));
+    g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect(bx,by,bw,bh,12);g.fill();g.strokeStyle='#d6dee5';g.lineWidth=1;g.stroke();
+    g.beginPath();P.forEach((q,i)=>{const X=bx+10+(q[0]-u0)*sc,Y=by+26+(q[1]-z0)*sc;i?g.lineTo(X,Y):g.moveTo(X,Y)});P.slice().reverse().forEach(q=>g.lineTo(bx+10+(q[0]-u0)*sc,by+26+(q[2]-z0)*sc));g.closePath();g.fillStyle='rgba(124,198,220,.6)';g.fill();g.strokeStyle='#0a3d91';g.lineWidth=1.2;g.stroke();
+    g.fillStyle='#0b1a26';g.font='600 13px Lexend,sans-serif';g.fillText(`1.60 · ${t('ct')} ${f1(rr.tc)} · ${t('edge')} ${f1(rr.emax)} mm`,bx+10,by+18)}
+  }},
+ prog:{cat:'design',t:['Progressive','ಪ್ರೋಗ್ರೆಸ್ಸಿವ್'],b:[['One lens for distance, computer and reading.','ದೂರ, ಕಂಪ್ಯೂಟರ್ ಮತ್ತು ಓದು ಎಲ್ಲಕ್ಕೂ ಒಂದೇ ಲೆನ್ಸ್.'],['No visible line, unlike a bifocal.','ಬೈಫೋಕಲ್‌ನಂತೆ ಗೆರೆ ಕಾಣುವುದಿಲ್ಲ.'],['Better designs give wider clear zones and easier adaptation.','ಉತ್ತಮ ವಿನ್ಯಾಸದಲ್ಲಿ ಸ್ಪಷ್ಟ ವಲಯ ಅಗಲ, ಬೇಗ ಹೊಂದಿಕೊಳ್ಳಬಹುದು.']],
+  ctl(){return `<div class="cg">${[['bif',['Bifocal','ಬೈಫೋಕಲ್']],['std',['Standard progressive','ಸಾಮಾನ್ಯ ಪ್ರೋಗ್ರೆಸ್ಸಿವ್']],['adv',['Advanced','ಅಡ್ವಾನ್ಸ್ಡ್']],['pre',['Premium','ಪ್ರೀಮಿಯಂ']]].map(([k,l])=>chip('pg',k,Lg(l))).join('')}</div>`},
+  draw(g,W,H){
+   const k=W+'x'+H;if(CS.gk!==k){const[a,ga]=mk(W,H);pProg(ga,W,H);CS.gk=k;CS.gs=a;CS.gb=blurOf(a,8);CS.gm=blurOf(a,4)}
+   put(g,CS.gb,W,H);const cx=W/2;
+   const zone=(cw,nw)=>{const y1=H*.4,y2=H*.52,y3=H*.66,y4=H*.74;g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,y1*.9);g.bezierCurveTo(W*.8,y1,cx+cw/2,y1,cx+cw/2,y2);g.lineTo(cx+cw/2,y3);g.bezierCurveTo(cx+cw/2,y4,cx+nw/2,y4,cx+nw/2,H*.8);g.lineTo(cx+nw/2,H);g.lineTo(cx-nw/2,H);g.lineTo(cx-nw/2,H*.8);g.bezierCurveTo(cx-nw/2,y4,cx-cw/2,y4,cx-cw/2,y3);g.lineTo(cx-cw/2,y2);g.bezierCurveTo(cx-cw/2,y1,W*.2,y1,0,y1*.9);g.closePath()};
+   if(CS.pg==='bif'){g.save();g.beginPath();g.rect(0,0,W,H*.44);g.clip();put(g,CS.gs,W,H);g.restore();const sw=W*.4,sy=H*.72;
+    g.save();g.beginPath();g.moveTo(cx-sw/2,sy);g.lineTo(cx+sw/2,sy);g.ellipse(cx,sy,sw/2,H*.3,0,0,Math.PI);g.closePath();g.clip();g.translate(0,-10);put(g,CS.gs,W,H);g.restore();
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.5;g.beginPath();g.moveTo(cx-sw/2,sy);g.lineTo(cx+sw/2,sy);g.ellipse(cx,sy,sw/2,H*.3,0,0,Math.PI);g.stroke()}
+   else{const [cw,nw]={std:[.07,.3],adv:[.11,.4],pre:[.16,.52]}[CS.pg].map(v=>v*W);g.save();zone(cw*1.7,nw*1.25);g.clip();put(g,CS.gm,W,H);g.restore();g.save();zone(cw,nw);g.clip();put(g,CS.gs,W,H);g.restore()}
+   g.lineWidth=Math.max(18,W*.03);g.strokeStyle='#1b1b1e';g.beginPath();g.roundRect(-W*.02,-H*.02,W*1.04,H*1.04,W*.12);g.stroke();
+   [[Lg(['Distance','ದೂರ']),H*.06],[Lg(['Computer','ಕಂಪ್ಯೂಟರ್']),H*.47],[Lg(['Reading','ಓದು']),H*.8]].forEach(([l,y])=>{g.font='600 14px Lexend,sans-serif';const w=g.measureText(l).width+18;g.fillStyle='rgba(10,61,145,.88)';g.beginPath();g.roundRect(W*.06,y,w,26,13);g.fill();g.fillStyle='#fff';g.fillText(l,W*.06+9,y+18)});
+  }},
+ ar:{cat:'coating',split:1,lab:[['No coating','ಕೋಟಿಂಗ್ ಇಲ್ಲ'],['Anti-reflection','ಆಂಟಿ-ರಿಫ್ಲೆಕ್ಷನ್']],t:['Anti-reflection','ಆಂಟಿ-ರಿಫ್ಲೆಕ್ಷನ್'],b:[['Removes reflections, so people see your eyes, not glare.','ಪ್ರತಿಫಲನ ಇಲ್ಲ; ಇತರರಿಗೆ ನಿಮ್ಮ ಕಣ್ಣು ಕಾಣುತ್ತದೆ.'],['More light passes through for sharper vision.','ಹೆಚ್ಚು ಬೆಳಕು ಒಳಗೆ, ಹೆಚ್ಚು ಸ್ಪಷ್ಟ ನೋಟ.'],['Less glare at night and on screens; better in photos.','ರಾತ್ರಿ ಮತ್ತು ಸ್ಕ್ರೀನ್ ಹೊಳಪು ಕಡಿಮೆ; ಫೋಟೋದಲ್ಲೂ ಚೆನ್ನ.']],
+  draw(g,W,H,m){if(!CS.face){const c=document.createElement('canvas');c.width=1200;c.height=900;drawFace(c.getContext('2d'));CS.face=c}
+   const s=Math.max(W/1200,H/900),x0=(W-1200*s)/2,y0=(H-900*s)/2;g.drawImage(CS.face,x0,y0,1200*s,900*s);
+   const px=5*s,fx=x0+600*s,fy=y0+400*s,half=(F.A+F.dbl)/2,box=shapeBox();
+   [-1,1].forEach(sd=>{const P=box.map(([x,y])=>[fx+(sd*half+x)*px,fy-y*px]);g.save();lensPath(g,P);g.clip();
+    if(!m){const bx=fx+sd*half*px;g.fillStyle='rgba(220,235,255,.28)';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(bx-20*px,fy-22*px);g.lineTo(bx+2*px,fy-22*px);g.lineTo(bx-6*px,fy+20*px);g.lineTo(bx-30*px,fy+20*px);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(bx+6*px,fy-22*px);g.lineTo(bx+14*px,fy-22*px);g.lineTo(bx+6*px,fy+20*px);g.lineTo(bx-2*px,fy+20*px);g.fill();glow(g,bx+15*px,fy-8*px,9*px,'rgba(255,255,255,.7)')}
+    else{g.strokeStyle='rgba(120,220,140,.25)';g.lineWidth=2*px;g.beginPath();g.arc(fx+sd*half*px-4*px,fy+30*px,30*px,3.7,4.3);g.stroke()}
+    g.restore();lensPath(g,P);g.lineWidth=2.6*px;g.strokeStyle='#1b1b1e';g.stroke()});
+   g.lineWidth=2*px;g.beginPath();g.moveTo(fx-F.dbl/2*px,fy-10*px);g.quadraticCurveTo(fx,fy-16*px,fx+F.dbl/2*px,fy-10*px);g.stroke();
+  }},
+ hydro:{cat:'coating',split:1,lab:[['No coating','ಕೋಟಿಂಗ್ ಇಲ್ಲ'],['Hydrophobic','ಹೈಡ್ರೋಫೋಬಿಕ್']],t:['Hydrophobic','ಹೈಡ್ರೋಫೋಬಿಕ್'],b:[['Water forms round drops that roll off.','ನೀರು ಹನಿಯಾಗಿ ಜಾರಿ ಹೋಗುತ್ತದೆ.'],['Rain and steam clear faster.','ಮಳೆ ಮತ್ತು ಆವಿ ಬೇಗ ಹೋಗುತ್ತದೆ.'],['Easier to clean.','ಸ್ವಚ್ಛಗೊಳಿಸುವುದು ಸುಲಭ.']],
+  draw(g,W,H,m){lensDisc(g,W,H,scn(W,H),(g,cx,cy,r)=>{const R=RNG(m?9:3);
+   if(!m){for(let i=0;i<9;i++){const x=cx+(R()-.5)*r*1.6,y=cy+(R()-.5)*r*1.4,rr=r*(.15+.25*R());g.beginPath();for(let a=0;a<=6.3;a+=.3){const q=rr*(.75+.35*R());g.lineTo(x+Math.cos(a)*q*1.3,y+Math.sin(a)*q*.8)}g.closePath();g.fillStyle='rgba(225,238,248,.22)';g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.25)';for(let i=0;i<14;i++){const x=cx+(R()-.5)*r*1.6,y=cy-r*.2+R()*r*.5;g.lineWidth=2+4*R();g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+4,y+r*.2,x-4,y+r*.4,x+2,y+r*(.5+.4*R()));g.stroke()}g.fillStyle='rgba(255,255,255,.1)';g.fillRect(0,0,W,H)}
+   else for(let i=0;i<70;i++){const x=cx+(R()-.5)*r*1.8,y=cy+(R()-.5)*r*1.8,d=3+11*R()**2;if(Math.hypot(x-cx,y-cy)>r-d)continue;g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x+d*.25,y+d*.35,d,d*.9,0,0,7);g.fill();const q=g.createRadialGradient(x-d*.3,y-d*.3,d*.1,x,y,d);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(.5,'rgba(220,235,245,.12)');q.addColorStop(1,'rgba(40,60,80,.35)');g.fillStyle=q;g.beginPath();g.arc(x,y,d,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-d*.35,y-d*.35,d*.18,0,7);g.fill()}})}},
+ hard:{cat:'coating',split:1,lab:[['No hard coat','ಹಾರ್ಡ್ ಕೋಟ್ ಇಲ್ಲ'],['Scratch resistant','ಗೀರು ನಿರೋಧಕ']],t:['Scratch resistant','ಗೀರು ನಿರೋಧಕ'],b:[['A hard coat protects the lens from daily scratches.','ಹಾರ್ಡ್ ಕೋಟ್ ದಿನನಿತ್ಯದ ಗೀರುಗಳಿಂದ ರಕ್ಷಿಸುತ್ತದೆ.'],['Lenses stay clear for longer.','ಲೆನ್ಸ್ ದೀರ್ಘಕಾಲ ಸ್ಪಷ್ಟವಾಗಿರುತ್ತದೆ.'],['Always clean with a soft cloth, never a dry tissue.','ಮೃದು ಬಟ್ಟೆಯಿಂದ ಮಾತ್ರ ಒರೆಸಿ, ಒಣ ಟಿಶ್ಯೂ ಬೇಡ.']],
+  draw(g,W,H,m){lensDisc(g,W,H,scn(W,H),(g,cx,cy,r)=>{if(m)return;const R=RNG(13);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,W,H);for(let i=0;i<90;i++){const x=cx+(R()-.5)*r*2,y=cy+(R()-.5)*r*2,a=R()*6.3,l=r*(.05+.4*R()**2);g.strokeStyle=`rgba(255,255,255,${(.25+.5*R()).toFixed(2)})`;g.lineWidth=.5+1.3*R();g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a+.3)*l*.5,y+Math.sin(a+.3)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}})}},
+ smudge:{cat:'coating',split:1,lab:[['No coating','ಕೋಟಿಂಗ್ ಇಲ್ಲ'],['Smudge resistant','ಕಲೆ ನಿರೋಧಕ']],t:['Smudge resistant','ಕಲೆ ನಿರೋಧಕ'],b:[['Oil and fingerprints do not stick easily.','ಎಣ್ಣೆ ಮತ್ತು ಬೆರಳಚ್ಚು ಸುಲಭವಾಗಿ ಅಂಟುವುದಿಲ್ಲ.'],['Wipes clean in one go.','ಒಮ್ಮೆ ಒರೆಸಿದರೆ ಸ್ವಚ್ಛ.'],['Works with anti-reflection for a clear look.','ಆಂಟಿ-ರಿಫ್ಲೆಕ್ಷನ್ ಜೊತೆ ಇನ್ನೂ ಸ್ಪಷ್ಟ.']],
+  draw(g,W,H,m){lensDisc(g,W,H,scn(W,H),(g,cx,cy,r)=>{if(m)return;const R=RNG(17);[[-.35,-.2,.4],[.3,.25,-.6],[.05,-.45,1.2],[-.2,.4,2]].forEach(([dx,dy,rot])=>{const x=cx+dx*r,y=cy+dy*r;g.save();g.translate(x,y);g.rotate(rot);glow(g,0,0,r*.3,'rgba(255,250,235,.22)');g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1.3;for(let k=2;k<26;k++){const a0=R()*6.3;g.beginPath();g.ellipse(0,0,k*r*.0085,k*r*.012,0,a0,a0+4+R()*2);g.stroke()}g.restore()});g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,0,W,H)})}}
+};
+const chip=(k,v,l)=>`<button class="chip" data-cs="${k}" data-cv="${v}" aria-pressed="${String(CS[k])===String(v)}">${esc(l)}</button>`;
+const CATS=[['material',['Material','ಮೆಟೀರಿಯಲ್']],['design',['Design','ವಿನ್ಯಾಸ']],['coating',['Coating','ಕೋಟಿಂಗ್']]];
+function csRender(){
+ const d=DEM[CS.id];if(d.cat!==CS.cat)CS.cat=d.cat;
+ $('#ctab').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${k===CS.cat}">${Lg(l)}</button>`).join('');
+ $('#tiles').innerHTML=Object.entries(DEM).filter(([,x])=>x.cat===CS.cat).map(([k,x])=>`<button class="tile" data-demo="${k}" aria-pressed="${k===CS.id}">${Lg(x.t)}</button>`).join('');
+ $('#cctl').innerHTML=d.ctl?d.ctl():'';$('#cinfo').innerHTML=d.info?d.info():'';
+ $('#ccap').innerHTML=`<h2>${Lg(d.t)}</h2><ul>${d.b.map(x=>`<li>${esc(Lg(x))}</li>`).join('')}</ul>`;
+ $('#cl0').textContent=d.split?Lg(d.lab[0]):'';$('#cl1').textContent=d.split?Lg(d.lab[1]):'';$('#cl0').hidden=$('#cl1').hidden=$('#cspw').hidden=!d.split;
+ CS.dirty=1;csDraw();
+}
+function csDraw(){
+ if(st.page!=='consult')return;const cv=$('#cv'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;CS.dirty=1}
+ const d=DEM[CS.id],g=cv.getContext('2d');
+ if(!d.split){g.setTransform(dpr,0,0,dpr,0,0);if(!d.anim){d.draw(g,W,H,performance.now())}return}
+ if(CS.dirty){OFF.forEach((o,i)=>{o.width=pw;o.height=ph;const c=o.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);d.draw(c,W,H,i)});CS.dirty=0}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(OFF[0],0,0);const sx=Math.round(CS.split*pw);g.save();g.beginPath();g.rect(sx,0,pw-sx,ph);g.clip();g.drawImage(OFF[1],0,0);g.restore();
+ g.setTransform(dpr,0,0,dpr,0,0);const x=CS.split*W;g.fillStyle='#fff';g.fillRect(x-1.5,0,3,H);g.beginPath();g.arc(x,H/2,20,0,7);g.fill();g.fillStyle='#0a3d91';g.beginPath();g.moveTo(x-12,H/2);g.lineTo(x-4,H/2-7);g.lineTo(x-4,H/2+7);g.fill();g.beginPath();g.moveTo(x+12,H/2);g.lineTo(x+4,H/2-7);g.lineTo(x+4,H/2+7);g.fill();
+}
+function csLoop(now){requestAnimationFrame(csLoop);if(st.page!=='consult')return;const d=DEM[CS.id];if(d.anim&&!d.split){const cv=$('#cv'),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}g.setTransform(dpr,0,0,dpr,0,0);d.draw(g,W,H,now)}}
+requestAnimationFrame(csLoop);
+{let dn=0;const cv=$('#cv'),set=e=>{const b=cv.getBoundingClientRect();CS.split=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));$('#cspl').value=Math.round(CS.split*100);csDraw()};
+ cv.addEventListener('pointerdown',e=>{if(!DEM[CS.id].split)return;dn=1;set(e)});cv.addEventListener('pointermove',e=>{if(dn)set(e)});['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,()=>{dn=0}));}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cat]');if(c){CS.cat=c.dataset.cat;CS.id=Object.keys(DEM).find(k=>DEM[k].cat===CS.cat);csRender();return}
+ const dm=e.target.closest('[data-demo]');if(dm){CS.id=dm.dataset.demo;CS.split=.5;$('#cspl').value=50;csRender();return}
+ const ch=e.target.closest('[data-cs]');if(ch){const k=ch.dataset.cs,v=ch.dataset.cv;CS[k]=isNaN(+v)?v:+v;csRender()}
+});
+$('#cspl').addEventListener('input',e=>{CS.split=e.target.value/100;csDraw()});
+const roC=new ResizeObserver(()=>csDraw());roC.observe($('#cv'));
+function route(){
+ const h=location.hash.slice(1);st.page=h==='consult'||h==='dispense'?h:'home';
+ $('#pg-home').hidden=st.page!=='home';$('#pg-cons').hidden=st.page!=='consult';$('#pg-disp').hidden=st.page!=='dispense';$('#copy').hidden=st.page!=='dispense';
+ $$('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href').slice(1)===st.page?'page':'false'));
+ $('#h1').textContent=st.page==='dispense'?t('title'):Lg(['Lens studio','ಲೆನ್ಸ್ ಸ್ಟುಡಿಯೋ']);
+ $('#hsub').textContent=st.page==='dispense'?t('sub'):Lg(['Show customers what each lens does, then work out the thickness for their power.','ಪ್ರತಿ ಲೆನ್ಸ್‌ನ ಉಪಯೋಗವನ್ನು ಗ್ರಾಹಕರಿಗೆ ತೋರಿಸಿ, ನಂತರ ಅವರ ಪವರ್‌ಗೆ ದಪ್ಪ ಲೆಕ್ಕ ಹಾಕಿ.']);
+ if(st.page==='dispense')render();if(st.page==='consult')csRender();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{drawLad();drawFront();drawTryAll()});ro.observe($('#lad'));ro.observe($('#p-photo'));ro.observe($('#fv').parentElement);
-render();renderSet();
+render();renderSet();route();
 }
 </script>
 </body>
