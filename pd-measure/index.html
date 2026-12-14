@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PD Measure</title>
+<meta name="claude:search" content="A pupillary distance (PD) measuring app for opticians and spectacle wearers. It captures a face photo with the camera or from a file, finds both pupils, scales the image with a bank card held on the forehead, and reports distance PD, near PD, monocular PDs, fitting heights and frame box sizes with an error estimate. It looks like a dark teal optical instrument with a 3D face mesh, like a digital pupillometer.">
+<meta name="theme-color" content="#0b2a30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef4f4,#071417);--ink:light-dark(#0c1d21,#e7f2f2);--mute:light-dark(#4d6468,#93abae);
+ --card:light-dark(#ffffff,#0f2328);--line:light-dark(#d3e1e2,#1f3a40);
+ --deep:#0b2a30;--deep2:#103a42;--lens:#2fd3d8;--amber:#ffb020;--red:#ff5d5d;--ok:#3ddc97;
+ --shadow:0 1px 1px rgb(0 0 0/.06),0 6px 14px -4px rgb(4 30 35/.18),0 22px 40px -18px rgb(4 30 35/.35);
+ --font:Inter,"Noto Sans Kannada",system-ui,sans-serif;--head:"Inter Tight","Noto Sans Kannada",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lens);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--deep);color:#e9fbfb}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--head);margin-right:auto}
+.brand svg{width:30px;height:30px}
+.ib{min-width:44px;height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.18);background:rgb(255 255 255/.06);color:#e9fbfb;padding:0 12px;font-weight:600}
+.view{display:none}.view.on{display:block}
+/* ---------- home ---------- */
+.hero{background:linear-gradient(180deg,var(--deep) 0,var(--deep2) 100%);color:#e9fbfb;padding:8px 16px 28px;overflow:hidden}
+.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero-in{grid-template-columns:minmax(0,1fr);gap:8px}.scene{order:-1;height:min(36vh,300px)}.rig{width:min(70vw,300px)}}
+.scene{perspective:1100px;height:min(52vh,430px);display:grid;place-items:center;touch-action:pan-y}
+.rig{position:relative;width:min(88vw,400px);aspect-ratio:1/1;transform-style:preserve-3d;transition:transform .25s ease-out}
+.rig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.l1{transform:translateZ(0)}.l2{transform:translateZ(46px)}.l3{transform:translateZ(92px)}
+.l3 text{font:600 13px var(--font);fill:#fff}
+.hero h1{font-size:clamp(32px,5.4vw,52px);letter-spacing:-.01em}
+.hero p{color:#b9d6d8;max-width:52ch;margin:14px 0 20px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 16px;border-radius:16px;border:0;font-weight:600;font-size:16px;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn svg{width:22px;height:22px;flex:none}
+.b1{background:linear-gradient(180deg,#5ef0f3,#1fbac0);color:#032125;grid-column:1/-1;min-height:62px;font-size:17px}
+.b2{background:rgb(255 255 255/.1);color:#e9fbfb;border:1px solid rgb(255 255 255/.18);box-shadow:none}
+.b3{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.b4{background:var(--amber);color:#2a1a00}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:rgb(0 0 0/.25);border:1px solid rgb(255 255 255/.12)}
+.seg button{border:0;background:none;color:#cfe7e8;padding:8px 12px;border-radius:10px;min-height:40px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:#e9fbfb;color:#06262b}
+.chk{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;min-height:48px;border-radius:14px;background:rgb(0 0 0/.25);border:1px solid rgb(255 255 255/.12);font-size:14px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--lens)}
+.load{margin-top:12px;font-size:13px;color:#9cc3c6;min-height:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 16px 60px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.step svg{width:100%;height:auto;display:block;border-radius:12px;background:light-dark(#e3eef0,#0a1c20);margin-bottom:10px}
+.step b{display:block;font:700 16px var(--head);margin-bottom:4px}
+.step span{font-size:14px;color:var(--mute)}
+h2{font-size:24px;margin:30px 0 14px}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.hrow small{color:var(--mute);display:block}
+.hrow b{font:700 20px var(--head)}
+.hrow button{border:0;background:none;color:var(--mute);min-width:44px;min-height:44px;font-size:20px}
+.muted{color:var(--mute);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.facts{grid-template-columns:minmax(0,1fr)}}
+.fact{border-left:3px solid var(--lens);padding:2px 0 2px 12px;font-size:14px;color:var(--mute)}
+.fact b{color:var(--ink);display:block;font-size:15px}
+/* ---------- live ---------- */
+#live{position:fixed;inset:0;z-index:40;background:#000}
+#live.on{display:block}
+.vbox{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.vbox video,.vbox canvas{position:absolute;max-width:100%;max-height:100%;width:auto;height:auto;transform:scaleX(-1)}
+.lhud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 40px) 12px 10px;display:flex;gap:8px;align-items:flex-start;background:linear-gradient(rgb(0 0 0/.7),transparent)}
+.lhud .ib{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{font-size:13px;font-weight:600;padding:6px 10px;border-radius:99px;background:rgb(255 255 255/.12);color:#fff;border:1px solid rgb(255 255 255/.2);display:inline-flex;gap:6px;align-items:center}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--red);display:block}
+.chip.ok i{background:var(--ok)}
+.lfoot{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:linear-gradient(transparent,rgb(0 0 0/.75))}
+.tip{color:#fff;font:600 17px var(--head);text-align:center;grid-column:1/-1;text-shadow:0 1px 6px #000;min-height:24px}
+.shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 50% 40%,#fff,#cfe 60%,#9bd);box-shadow:0 0 0 6px rgb(255 255 255/.18);grid-column:2}
+.shut.busy{background:var(--amber)}
+.gim{width:70px;height:70px;perspective:220px;justify-self:end}
+.gim div{width:100%;height:100%;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 50% 45%,rgb(47 211 216/.5),rgb(47 211 216/.1));transform-style:preserve-3d;position:relative;transition:transform .1s}
+.gim div::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;transform:translateZ(18px);box-shadow:0 0 10px #fff}
+.lens-hint{position:absolute;top:calc(env(safe-area-inset-top) + 2px);left:50%;transform:translateX(-50%);color:#fff;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:.9;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:700 96px var(--head);color:#fff;text-shadow:0 4px 30px #000;pointer-events:none}
+/* ---------- mark ---------- */
+#mark.on{display:grid}
+#mark{grid-template-rows:auto minmax(0,1fr) auto;height:calc(100dvh - 64px - env(safe-area-inset-top))}
+.tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+.tab{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600;font-size:14px}
+.tab[aria-selected=true]{background:var(--deep);color:#e9fbfb;border-color:var(--deep)}
+.stage{position:relative;overflow:hidden;background:#0a1416;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.instr{position:absolute;left:10px;right:10px;top:10px;background:rgb(6 22 25/.82);color:#e9fbfb;border-radius:12px;padding:8px 12px;font-size:14px;backdrop-filter:blur(6px);pointer-events:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+.zoom button,.pad button{width:44px;height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(6 22 25/.78);color:#fff;font-size:20px;font-weight:700}
+.pad{position:absolute;left:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px}
+.pad .c{grid-area:2/2}.pad .u{grid-area:1/2}.pad .d{grid-area:3/2}.pad .l{grid-area:2/1}.pad .r{grid-area:2/3}
+.pad .c{font-size:12px}
+.mbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:var(--card);border-top:1px solid var(--line)}
+.mbar .rd{display:flex;gap:16px;flex-wrap:wrap;margin-right:auto}
+.rd div{font-size:12px;color:var(--mute)}
+.rd b{display:block;font:700 22px var(--head);color:var(--ink)}
+.mbar .btn{min-height:50px}
+/* ---------- results ---------- */
+.rhead{background:linear-gradient(180deg,var(--deep),var(--deep2));color:#e9fbfb;padding:22px 16px 26px}
+.rhead .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:820px){.rhead .in{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(64px,13vw,120px)/.95 var(--head);letter-spacing:-.02em}
+.big small{font-size:.32em;font-weight:600;color:#9fd9dc;margin-left:6px}
+.pm{font-size:18px;color:#bfe;margin-top:6px}
+.grade{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:6px 12px;border-radius:99px;background:rgb(255 255 255/.1);font-weight:600;font-size:14px}
+.grade b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#032;font-family:var(--head)}
+.rx{margin-top:14px;font:600 15px/1.5 var(--font);background:rgb(0 0 0/.25);border:1px solid rgb(255 255 255/.14);border-radius:14px;padding:10px 14px;color:#e9fbfb}
+#mesh{width:100%;height:min(46vh,360px);display:block;touch-action:pan-y;cursor:grab}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s}
+.mc small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.mc b{display:block;font:700 30px var(--head);margin-top:6px}
+.mc span{color:var(--mute);font-size:13px}
+.mc.key{border-color:var(--lens);border-width:2px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+#annot{width:100%;height:auto;border-radius:18px;display:block;box-shadow:var(--shadow);background:#0a1416}
+.bud{display:grid;gap:8px}
+.bud div{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bud i{display:block;height:10px;border-radius:5px;background:var(--lens)}
+.warn{background:light-dark(#fff4dc,#2d2307);border:1px solid light-dark(#f2d48d,#5a4613);border-radius:14px;padding:10px 14px;font-size:14px;margin:12px 0}
+.ract{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ract input{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;flex:1 1 200px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+/* ---------- dialog ---------- */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(2 12 14/.6)}
+.dl{padding:18px}
+.dl h3{font-size:22px;margin-bottom:10px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fld label{font-size:14px}
+.fld label small{display:block;color:var(--mute);font-size:12px}
+.fld input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;width:100%;text-align:right}
+.dlf{display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);z-index:90;font-weight:600;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.busy{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgb(3 14 16/.72);color:#fff;font:600 17px var(--head)}
+.busy.on{display:grid}
+.spin{width:54px;height:54px;border-radius:50%;border:4px solid rgb(255 255 255/.2);border-top-color:var(--lens);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="16" r="6.5" fill="none" stroke="#2fd3d8" stroke-width="2.4"/><circle cx="23" cy="16" r="6.5" fill="none" stroke="#2fd3d8" stroke-width="2.4"/><circle cx="9" cy="16" r="2" fill="#ffb020"/><circle cx="23" cy="16" r="2" fill="#ffb020"/><path d="M9 26h14" stroke="#ffb020" stroke-width="2"/><path d="M9 23v6M23 23v6" stroke="#ffb020" stroke-width="2"/></svg><span>PD Measure</span></div>
+  <button class="ib" id="langBtn" aria-label="Language">ಕನ್ನಡ</button>
+  <button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="home" class="view on">
+  <div class="hero">
+    <div class="hero-in">
+      <div>
+        <h1 data-t="heroT">Pupillary distance, measured to the half millimetre</h1>
+        <p data-t="heroP">Hold a bank card on your forehead, look into the lens, and the app captures a steady burst, finds both pupils in 3D and gives you every number a lab needs.</p>
+        <div class="acts">
+          <button class="btn b1" id="goLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-t="live">Live camera · auto capture</span></button>
+          <button class="btn b2" id="goSnap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-t="snap">Take photo</span></button>
+          <button class="btn b2" id="goFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span data-t="file">Choose photo</span></button>
+          <button class="btn b4" id="goSample" style="grid-column:1/-1"><span data-t="sample">Try the sample photo</span></button>
+        </div>
+        <div class="opts">
+          <div class="seg" role="group" aria-label="Scale reference">
+            <button id="mCard" aria-pressed="true" data-t="mCard">Card on forehead</button>
+            <button id="mIris" aria-pressed="false" data-t="mIris">Iris only</button>
+          </div>
+          <label class="chk"><input type="checkbox" id="wearing"> <span data-t="wearing">Wearing the frame</span></label>
+        </div>
+        <div class="load num" id="loadMsg"></div>
+        <input type="file" id="fSnap" accept="image/*" capture="user" hidden>
+        <input type="file" id="fFile" accept="image/*" hidden>
+      </div>
+      <div class="scene" id="scene">
+        <div class="rig" id="rig">
+          <svg class="l1" viewBox="0 0 400 400" aria-hidden="true">
+            <defs>
+              <radialGradient id="sk" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#d9a07a"/><stop offset=".75" stop-color="#b97d58"/><stop offset="1" stop-color="#8e5a3c"/></radialGradient>
+              <radialGradient id="ir" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".7" stop-color="#4a2c12"/><stop offset="1" stop-color="#231307"/></radialGradient>
+            </defs>
+            <ellipse cx="200" cy="215" rx="118" ry="150" fill="url(#sk)"/>
+            <path d="M84 190c-8-90 46-130 116-130s128 38 118 130c-14-40-30-62-60-72-40 18-92 14-128-6-22 12-36 34-46 78z" fill="#1c1410"/>
+            <ellipse cx="82" cy="225" rx="14" ry="26" fill="#b17652"/><ellipse cx="318" cy="225" rx="14" ry="26" fill="#b17652"/>
+            <path d="M120 176q32-14 60 0M220 176q28-14 60 0" stroke="#2a1a10" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <g><ellipse cx="152" cy="205" rx="27" ry="14" fill="#fbf6f0"/><circle cx="152" cy="205" r="12" fill="url(#ir)"/><circle cx="152" cy="205" r="5" fill="#000"/><circle cx="156" cy="201" r="2.4" fill="#fff"/></g>
+            <g><ellipse cx="248" cy="205" rx="27" ry="14" fill="#fbf6f0"/><circle cx="248" cy="205" r="12" fill="url(#ir)"/><circle cx="248" cy="205" r="5" fill="#000"/><circle cx="252" cy="201" r="2.4" fill="#fff"/></g>
+            <path d="M200 210v52q-10 8-20 4M200 262q10 8 20 4" stroke="#8e5a3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M166 306q34 22 68 0" stroke="#7a3d2c" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </svg>
+          <svg class="l2" viewBox="0 0 400 400" aria-hidden="true">
+            <rect x="128" y="94" width="144" height="90" rx="10" fill="#1f6fd1" opacity=".92"/>
+            <rect x="128" y="94" width="144" height="90" rx="10" fill="none" stroke="#fff" stroke-opacity=".5"/>
+            <rect x="146" y="124" width="26" height="20" rx="4" fill="#f4cf6b"/>
+            <path d="M146 166h70" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+            <rect x="112" y="178" width="78" height="56" rx="16" fill="rgb(160 230 240/.14)" stroke="#121212" stroke-width="6"/>
+            <rect x="210" y="178" width="78" height="56" rx="16" fill="rgb(160 230 240/.14)" stroke="#121212" stroke-width="6"/>
+            <path d="M190 194q10-8 20 0" stroke="#121212" stroke-width="6" fill="none"/>
+            <path d="M112 196l-30 6M288 196l30 6" stroke="#121212" stroke-width="6"/>
+          </svg>
+          <svg class="l3" viewBox="0 0 400 400" aria-hidden="true">
+            <path d="M128 76h144" stroke="#ffb020" stroke-width="2.5"/><path d="M128 70v12M272 70v12" stroke="#ffb020" stroke-width="2.5"/>
+            <text x="200" y="68" text-anchor="middle">85.60 mm</text>
+            <circle cx="152" cy="205" r="7" fill="none" stroke="#2fd3d8" stroke-width="2.5"/><circle cx="248" cy="205" r="7" fill="none" stroke="#2fd3d8" stroke-width="2.5"/>
+            <path d="M152 205h96" stroke="#2fd3d8" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <path d="M152 236v14M248 236v14M152 243h96" stroke="#2fd3d8" stroke-width="2.5"/>
+            <rect x="166" y="252" width="68" height="24" rx="12" fill="#2fd3d8"/><text x="200" y="269" text-anchor="middle" style="fill:#032125">64.5 mm</text>
+            <path d="M300 205v29" stroke="#ffb020" stroke-width="2.5"/><path d="M294 205h12M294 234h12" stroke="#ffb020" stroke-width="2.5"/>
+            <text x="312" y="224">FH</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2 data-t="howT">How to get a lab-grade reading</h2>
+    <div class="steps" id="steps"></div>
+    <h2 data-t="whatT">What you get</h2>
+    <div class="facts" id="facts"></div>
+    <h2 data-t="histT">Saved measurements</h2>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+<!-- ================= LIVE ================= -->
+<section id="live" class="view" aria-label="Camera">
+  <div class="vbox"><video id="vid" playsinline muted></video><canvas id="ov"></canvas></div>
+  <div class="lens-hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M12 20V5M5 11l7-7 7 7"/></svg><span data-t="lookLens">Look into the lens</span></div>
+  <div class="lhud"><button class="ib" id="liveX" aria-label="Close">✕</button><div class="chips" id="chips"></div></div>
+  <div class="count" id="count"></div>
+  <div class="lfoot"><div class="tip" id="tip"></div><span></span><button class="shut" id="shut" aria-label="Capture"></button><div class="gim"><div id="gim"></div></div></div>
+</section>
+
+<!-- ================= MARK ================= -->
+<section id="mark" class="view">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="instr" id="instr"></div>
+    <div class="pad" id="pad">
+      <button class="u" data-d="0,-1" aria-label="Up">↑</button><button class="l" data-d="-1,0" aria-label="Left">←</button>
+      <button class="c" id="snapBtn" data-t="snapE">Snap</button>
+      <button class="r" data-d="1,0" aria-label="Right">→</button><button class="d" data-d="0,1" aria-label="Down">↓</button>
+    </div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">⤢</button></div>
+  </div>
+  <div class="mbar">
+    <div class="rd num" id="rd"></div>
+    <button class="btn b3" id="mBack" data-t="retake">Retake</button>
+    <button class="btn b1" id="mGo" style="min-height:50px" data-t="results">Results</button>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="result" class="view">
+  <div class="rhead"><div class="in">
+    <div>
+      <div class="muted" style="color:#9fd9dc" data-t="pdDist">Distance PD (binocular)</div>
+      <div class="big num" id="rBig"></div>
+      <div class="pm num" id="rPm"></div>
+      <div class="grade" id="rGrade"></div>
+      <div class="rx num" id="rRx"></div>
+    </div>
+    <canvas id="mesh" aria-label="3D face mesh"></canvas>
+  </div></div>
+  <div class="wrap">
+    <div id="rWarn"></div>
+    <div class="cards num" id="rCards"></div>
+    <div class="two" style="margin-top:22px">
+      <div><h2 style="margin-top:0" data-t="photoT">Measured photo</h2><canvas id="annot"></canvas></div>
+      <div>
+        <h2 style="margin-top:0" data-t="budT">Error budget</h2>
+        <div class="bud num" id="rBud"></div>
+        <h2 data-t="tblT">All values</h2>
+        <table class="num" id="rTbl"></table>
+      </div>
+    </div>
+    <div class="ract">
+      <input id="pName" placeholder="Customer / your name" data-tp="namePh">
+      <button class="btn b1" id="rSave" style="grid-column:auto;min-height:52px" data-t="save">Save</button>
+      <button class="btn b3" id="rCopy" data-t="copy">Copy results</button>
+      <button class="btn b3" id="rDl" data-t="dl">Download report</button>
+      <button class="btn b3" id="rShare" data-t="share">Share</button>
+      <button class="btn b3" id="rSwap" data-t="swap">Swap R/L</button>
+      <button class="btn b3" id="rEdit" data-t="edit">Adjust marks</button>
+      <button class="btn b4" id="rNew" data-t="new">New measurement</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog">
+  <div class="dl"><h3 data-t="setT">Measurement settings</h3><div id="flds"></div></div>
+  <div class="dlf"><button class="btn b3" value="reset" id="dReset" data-t="reset">Defaults</button><button class="btn b1" value="ok" style="min-height:48px" data-t="done">Done</button></div>
+</form></dialog>
+<div class="busy" id="busy"><div style="text-align:center"><div class="spin"></div><div id="busyT"></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
