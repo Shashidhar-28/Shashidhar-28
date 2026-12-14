@@ -186,8 +186,9 @@ export function solve(input, settings = DEFAULTS) {
 
   // Camera position relative to the face (principal point = image centre)
   const pupMidX = (R.x + L.x) / 2, pupMidY = (R.y + L.y) / 2;
-  const camXmm = (w / 2 - (R.x + fracR * (L.x - R.x))) * scale; // relative to midline
-  const camYmmR = (h / 2 - R.y) * scale, camYmmL = (h / 2 - L.y) * scale;
+  // (camAtEyes: the photo may be cropped, so assume the camera was centred at eye level)
+  const camXmm = input.camAtEyes ? 0 : (w / 2 - (R.x + fracR * (L.x - R.x))) * scale; // relative to midline
+  const camYmmR = input.camAtEyes ? 0 : (h / 2 - R.y) * scale, camYmmL = input.camAtEyes ? 0 : (h / 2 - L.y) * scale;
 
   // ---- near-fixation (as photographed) pupil positions, mm from midline
   const pdNearObs = dPx * scale;
@@ -365,5 +366,41 @@ export function readExif(buf) {
     }
     o += 2 + len;
   }
+  return out;
+}
+
+// Find the spectacle frame's rims around each eye (boxing system) by looking for thin dark lines.
+// pxmm: image pixels per mm near the eyes. Returns {R:{top,bottom,nasal,temporal}, L:{...}} or the guess.
+export function findFrame(G, g, pxmm, guess) {
+  const { g: I, w, h } = G;
+  const at = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? NaN : I[y * w + x]; };
+  const band = Math.max(1, Math.round(2 * pxmm));       // neighbour offset: rims are ~1-3 mm thick
+  // mean intensity along a horizontal (or vertical) segment
+  const lineMean = (horiz, q, a0, a1) => { let s = 0, n = 0; for (let a = a0; a <= a1; a += 1) { const v = horiz ? at(a, q) : at(q, a); if (v === v) { s += v; n++; } } return n ? s / n : NaN; };
+  const best = (horiz, q0, q1, a0, a1) => {
+    let bq = null, bs = 0;
+    for (let q = Math.round(q0); q <= Math.round(q1); q++) {
+      const c = lineMean(horiz, q, a0, a1), n1 = lineMean(horiz, q - band, a0, a1), n2 = lineMean(horiz, q + band, a0, a1);
+      const s = (n1 + n2) / 2 - c;                     // darker than both neighbours
+      if (s > bs) { bs = s; bq = q; }
+    }
+    return bs > 10 ? bq : null;
+  };
+  const out = { R: { ...guess.R }, L: { ...guess.L } };
+  let found = 0;
+  for (const e of ['R', 'L']) {
+    const P = g[e], sgn = e === 'R' ? -1 : 1, mm = v => v * pxmm, b = out[e];
+    const xa = Math.min(P.x - mm(14), P.x + mm(14)), xb = Math.max(P.x - mm(14), P.x + mm(14));
+    const bot = best(true, P.y + mm(12), P.y + mm(34), xa, xb);
+    const top = best(true, P.y - mm(24), P.y - mm(7), xa, xb);
+    if (bot != null) { b.bottom = bot; found++; }
+    if (top != null) { b.top = top; found++; }
+    const ya = (b.top + b.bottom) / 2 - mm(6), yb = (b.top + b.bottom) / 2 + mm(6);
+    const nasal = best(false, Math.min(g.bridge.x + sgn * mm(3), g.bridge.x + sgn * mm(13)), Math.max(g.bridge.x + sgn * mm(3), g.bridge.x + sgn * mm(13)), ya, yb);
+    const temporal = best(false, Math.min(g.bridge.x + sgn * mm(40), g.bridge.x + sgn * mm(66)), Math.max(g.bridge.x + sgn * mm(40), g.bridge.x + sgn * mm(66)), ya, yb);
+    if (nasal != null) { b.nasal = nasal; found++; }
+    if (temporal != null) { b.temporal = temporal; found++; }
+  }
+  out.found = found;
   return out;
 }

@@ -8,6 +8,9 @@ const store = {
 };
 let embedded = true;
 try { embedded = window.self !== window.top; } catch { embedded = true; }
+const Cap = window.Capacitor;
+const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+const plug = n => (native && Cap.Plugins && Cap.Plugins[n]) || null;
 
 /* ============================ language ============================ */
 const T = {
@@ -408,7 +411,14 @@ function startSession(img, frames, meta) {
     return { top: P.y - 15 * pxmm, bottom: P.y + 20 * pxmm, nasal, temporal };
   };
   marks.frame = { R: box('R'), L: box('L') };
-  sess = { img, G, w: img.width, h: img.height, frames, f35: meta.f35 || 0, source: meta.source, marks, cardFound, touched: {}, swapped: false };
+  let frameFound = 0;
+  if (wearing) {
+    // pixels per mm near the eyes: from the card when present, else from the iris
+    let ppm = pxmm;
+    if (marks.cardL) { const cpx = M.lineGap(marks.cardL[0], marks.cardL[1], marks.cardR[0], marks.cardR[1]); if (cpx > 20) ppm = cpx / S.cardW * 0.97; }
+    const fr = M.findFrame(G, g, ppm, marks.frame); frameFound = fr.found; marks.frame = { R: fr.R, L: fr.L };
+  }
+  sess = { img, G, w: img.width, h: img.height, frames, f35: meta.f35 || 0, source: meta.source, marks, cardFound, frameFound, touched: {}, swapped: false };
   tab = mode === 'card' ? 'card' : 'eyes';
   sel = null;
   show('mark');
@@ -417,7 +427,7 @@ function startSession(img, frames, meta) {
 function solveNow() {
   if (!sess) return null;
   const m = sess.marks;
-  const input = { w: sess.w, h: sess.h, frames: sess.frames, f35: sess.f35, mode };
+  const input = { w: sess.w, h: sess.h, frames: sess.frames, f35: sess.f35, mode, camAtEyes: sess.source === 'sample' };
   if (mode === 'card' && m.cardL) input.cardPx = M.lineGap(m.cardL[0], m.cardL[1], m.cardR[0], m.cardR[1]);
   if (sess.touched.pupils) input.pupils = { R: m.pR, L: m.pL };
   if (sess.touched.bridge) input.bridge = m.pB;
@@ -490,16 +500,16 @@ function snapSel(id) {
     return false;
   }
   if (id && id.includes('.')) {
-    const [e, k] = id.split('.'), b = m.frame[e];
-    const G = sess.G, horiz = k === 'top' || k === 'bottom';
-    const pos = b[k], a0 = Math.round(Math.min(horiz ? b.nasal : b.top, horiz ? b.temporal : b.bottom)), a1 = Math.round(Math.max(horiz ? b.nasal : b.top, horiz ? b.temporal : b.bottom));
-    const inner = 0.2 * (a1 - a0), rad = Math.max(4, Math.round(8 / Math.max(0.4, vw.s)));
-    let best = 0, bp = pos;
-    const prof = q => { let v = 0, n = 0; for (let a = a0 + inner; a <= a1 - inner; a += 1) { const x = Math.round(horiz ? a : q), y = Math.round(horiz ? q : a); if (x < 1 || y < 1 || x >= G.w - 1 || y >= G.h - 1) continue; const i = y * G.w + x; v += Math.abs(horiz ? G.g[i + G.w] - G.g[i - G.w] : G.g[i + 1] - G.g[i - 1]); n++; } return n ? v / n : 0; };
-    for (let q = Math.round(pos - rad); q <= Math.round(pos + rad); q++) { const v = prof(q); if (v > best) { best = v; bp = q; } }
-    const a = prof(bp - 1), c = prof(bp + 1), den = a - 2 * best + c;
-    b[k] = bp + (den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0);
-    return best > 4;
+    // frame rims: lock onto the thin dark line nearest in darkness contrast, within about 4 mm
+    const [e, k] = id.split('.'), b = m.frame[e], G = sess.G, horiz = k === 'top' || k === 'bottom';
+    const g = sess.frames[0].g, ppm = (g.R.dH + g.L.dH) / 2 / S.hvid;
+    const a0 = Math.round(Math.min(horiz ? b.nasal : b.top, horiz ? b.temporal : b.bottom)), a1 = Math.round(Math.max(horiz ? b.nasal : b.top, horiz ? b.temporal : b.bottom));
+    const inner = 0.2 * (a1 - a0), band = Math.max(1, Math.round(2 * ppm)), rad = Math.round(4 * ppm);
+    const mean = q => { let v = 0, n = 0; for (let a = a0 + inner; a <= a1 - inner; a++) { const x = Math.round(horiz ? a : q), y = Math.round(horiz ? q : a); if (x < 0 || y < 0 || x >= G.w || y >= G.h) continue; v += G.g[y * G.w + x]; n++; } return n ? v / n : NaN; };
+    let best = 0, bp = b[k];
+    for (let q = Math.round(b[k] - rad); q <= Math.round(b[k] + rad); q++) { const sc = (mean(q - band) + mean(q + band)) / 2 - mean(q); if (sc > best) { best = sc; bp = q; } }
+    if (best > 8) { b[k] = bp; return true; }
+    return false;
   }
   return false;
 }
@@ -524,6 +534,7 @@ function draw() {
     x.lineWidth = 2; x.fill(); x.stroke();
   }
   // loupe
+  $('pad').style.display = sel || tab !== 'eyes' ? '' : 'none';
   const lh = drag && drag.id ? handles().find(h => h.id === drag.id) : (sel ? handles().find(h => h.id === sel) : null);
   if (lh) loupe(x, lh.p, W, H);
   readout();
@@ -600,7 +611,7 @@ function setupStage() {
     let best = null, bd = 30;
     for (const h of hs) { const p = toS(h.p); const d = Math.hypot(p.x - e.offsetX, p.y - e.offsetY) - (h.g === tab ? 8 : 0); if (d < bd) { bd = d; best = h; } }
     if (best) { sel = best.id; if (best.g !== tab) { tab = best.g; renderTabs(); } drag = { id: best.id, last: toI(e.offsetX, e.offsetY) }; }
-    else drag = { pan: true, x: e.offsetX, y: e.offsetY };
+    else { drag = { pan: true, x: e.offsetX, y: e.offsetY, moved: 0 }; }
     draw();
   });
   st.addEventListener('pointermove', e => {
@@ -618,6 +629,7 @@ function setupStage() {
       const q = toI(e.offsetX, e.offsetY);
       moveHandle(drag.id, q.x - drag.last.x, q.y - drag.last.y); drag.last = q;
     } else if (drag.pan) {
+      drag.moved += Math.abs(e.offsetX - drag.x) + Math.abs(e.offsetY - drag.y);
       vw.cx -= (e.offsetX - drag.x) / vw.s; vw.cy -= (e.offsetY - drag.y) / vw.s; drag.x = e.offsetX; drag.y = e.offsetY;
     }
     draw();
@@ -625,6 +637,7 @@ function setupStage() {
   const up = e => {
     pointers.delete(e.pointerId);
     if (drag && drag.id && drag.id[0] === 'c') snapSel(drag.id);
+    if (drag && drag.pan && drag.moved < 6) sel = null;   // a tap on empty space deselects
     if (pointers.size === 0) drag = null;
     else if (drag && drag.pinch) drag = null;
     draw();
@@ -711,8 +724,8 @@ function renderResult() {
     [t('cDist'), fmt(r.distance / 10) + ' cm'], [t('cPose'), p ? `${p.yaw.toFixed(1)}° / ${p.pitch.toFixed(1)}°` : '—'], ['frames', String(r.nFrames)]);
   $('rTbl').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
   drawAnnot();
-  $('rDl').style.display = embedded ? 'none' : '';
-  $('rShare').style.display = !embedded && navigator.share ? '' : 'none';
+  $('rDl').style.display = embedded || native ? 'none' : '';
+  $('rShare').style.display = (native && plug('Share') && plug('Filesystem')) || (!embedded && navigator.share) ? '' : 'none';
 }
 function drawAnnot(target) {
   const c = target || $('annot');
@@ -883,6 +896,15 @@ $('rDl').onclick = async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 $('rShare').onclick = async () => {
+  if (native && plug('Share') && plug('Filesystem')) {
+    try {
+      const b = await reportBlob();
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+      const f = await plug('Filesystem').writeFile({ path: `PD-report-${Date.now()}.png`, data, directory: 'CACHE' });
+      await plug('Share').share({ title: 'PD Measure', text: resultText(), files: [f.uri] });
+    } catch (e) { console.warn(e); }
+    return;
+  }
   try { const b = await reportBlob(); const f = new File([b], 'pd-report.png', { type: 'image/png' }); await navigator.share({ files: [f], text: resultText() }); }
   catch { try { await navigator.share({ text: resultText() }); } catch { /* cancelled */ } }
 };
@@ -907,5 +929,13 @@ setMode(mode);
 if (embedded) { $('goLive').style.display = 'none'; $('goSnap').className = 'btn b1'; }
 applyLang();
 ensureModels().catch(() => {});
-if (!embedded && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Android back button: step back through the screens, exit from home
+if (plug('App')) plug('App').addListener('backButton', () => {
+  if ($('dlg').open) { $('dlg').close(); return; }
+  if (view === 'live') { stopLive(); show('home'); }
+  else if (view === 'result') show('mark');
+  else if (view === 'mark') show('home');
+  else plug('App').exitApp();
+});
+if (!embedded && !native && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__pd = { M, get sess() { return sess; }, get result() { return result; }, solveNow, goResult };

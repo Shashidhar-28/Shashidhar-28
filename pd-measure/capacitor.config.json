@@ -1,0 +1,14 @@
+{
+  "appId": "in.pdmeasure.app",
+  "appName": "PD Measure",
+  "webDir": "www",
+  "backgroundColor": "#0b2a30",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "css" }
+  }
+}
